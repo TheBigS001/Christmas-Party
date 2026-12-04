@@ -95,19 +95,24 @@ button.ghost{background:none;border:0;color:var(--red);font:800 1.2rem var(--bod
 <div class="wrap">
   <main id="view"></main>
   <p class="note" id="foot"></p>
+  <p class="note" id="sync"></p>
 </div>
 </div>
 <nav class="tabs" id="tabs"></nav>
 
 <script>
 const DAYS = 3;
-const KEY = 'xmas-base-v3';
+// ONLINE SYNC: paste your Firebase Realtime Database URL between the quotes, e.g.
+// 'https://your-project-default-rtdb.europe-west1.firebasedatabase.app'
+const FIREBASE_URL = '';
+const ROOM = 'xmas2026';
+const KEY = 'xmas-base-v4';
 const SLOTS = ['Breakfast', 'Lunch', 'Dinner'];
 const uid = () => Math.random().toString(36).slice(2, 9);
 const MEALS = [
-  [['Pancakes with berries','Full English','Pastries and fruit'],['Sushi','Burgers','Wraps and salad'],['Italian pasta night','Curry feast','Steak and chips']],
-  [['Eggs on toast','Croissants and coffee','Porridge bar'],['Pizza','Ramen','Sandwiches and soup'],['Tapas sharing plates','Fish and chips','Roast dinner']],
-  [['Waffles','Bagels','Granola and yoghurt'],['Burritos','Noodle bar','Jacket potatoes'],['Christmas dinner','Dim sum','Home-cooked feast']]
+  [['Pancakes with berries','Veggie full English','Pastries and fruit'],['Veggie sushi','Veggie burgers','Falafel wraps'],['Veggie pasta night','Paneer curry feast','Halloumi and chips']],
+  [['Eggs on toast','Croissants and coffee','Porridge bar'],['Margherita pizza','Veggie ramen with egg','Cheese sandwiches and tomato soup'],['Veggie tapas','Chips with mushy peas and halloumi','Nut roast dinner']],
+  [['Waffles','Bagels with cream cheese','Granola and yoghurt'],['Bean burritos','Veggie noodle bar','Jacket potatoes with cheese and beans'],['Veggie Christmas dinner','Veggie dim sum','Home-cooked veggie feast']]
 ];
 const ACTS = [['Bowling','Mini golf','Quiz night'],['Escape room','Karaoke','Cooking challenge'],['Board game tournament','Treasure hunt','Film night']];
 
@@ -125,6 +130,10 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){
 let S = load();
 let tab = 'day0';
 let confirmReset = false;
+let pendingRole = null;
+const dirty = {plan: false, scores: false, p0: false, p1: false};
+let flushTimer = null, pulledOnce = false, pendingRender = false, syncState = FIREBASE_URL ? 'wait' : 'off';
+function touch(k){ dirty[k] = true; save(); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 400); }
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pname = i => (S.players[i] || '').trim() || ('Player ' + (i + 1));
@@ -137,6 +146,90 @@ function totals(){
 }
 const when = t => t ? new Date(t).toLocaleString('en-GB', {weekday: 'short', hour: '2-digit', minute: '2-digit'}) : '';
 
+
+/* ---------- online sync (Firebase Realtime Database over REST) ---------- */
+const arr = x => Array.isArray(x) ? x : (x ? Object.values(x) : []);
+const url = p => FIREBASE_URL.replace(/\/$/, '') + '/' + ROOM + '/' + p + '.json';
+async function http(method, p, body){
+  const c = new AbortController(); const to = setTimeout(() => c.abort(), 8000);
+  try {
+    const r = await fetch(url(p), {method, signal: c.signal, headers: body !== undefined ? {'Content-Type': 'application/json'} : undefined, body: body !== undefined ? JSON.stringify(body) : undefined});
+    if (!r.ok) throw new Error(r.status);
+    return method === 'GET' ? await r.json() : true;
+  } finally { clearTimeout(to); }
+}
+const planOut = () => ({players: S.players, days: S.days.map(d => ({
+  meals: d.meals.map(m => ({name: m.name, chosen: m.chosen || '', options: m.options.map(o => ({id: o.id, text: o.text}))})),
+  activities: d.activities.map(a => ({id: a.id, text: a.text}))}))});
+const picksOut = i => { const o = {}; S.days.forEach((d, di) => d.meals.forEach((m, si) => { if (m.picks[i]) o[di + '_' + si] = m.picks[i]; })); return o; };
+const scoresOut = () => { const o = {}; S.days.forEach(d => d.activities.forEach(a => { if (a.t || a.scores.some(v => v !== '' && v != null)) o[a.id] = {a: Number(a.scores[0]) || 0, b: Number(a.scores[1]) || 0, t: a.t || 0}; })); return o; };
+
+async function flush(){
+  if (!FIREBASE_URL || !S.role) return;
+  try {
+    if (isHost()) {
+      if (dirty.plan) { await http('PUT', 'plan', planOut()); dirty.plan = false; }
+      if (dirty.scores) { await http('PUT', 'scores', scoresOut()); dirty.scores = false; }
+      for (const i of [0, 1]) if (dirty['p' + i]) { await http('PUT', 'picks/' + i, picksOut(i)); dirty['p' + i] = false; }
+    } else {
+      const k = 'p' + S.me;
+      if (dirty[k]) { await http('PUT', 'picks/' + S.me, picksOut(S.me)); dirty[k] = false; }
+    }
+    syncState = 'ok';
+  } catch(e){ syncState = 'err'; }
+  showStatus();
+}
+
+function applyPlan(p){
+  const old = S.days;
+  S.players = arr(p.players).length === 2 ? arr(p.players) : S.players;
+  S.days = arr(p.days).map((pd, d) => ({
+    meals: arr(pd.meals).map((pm, si) => {
+      const om = old[d] && old[d].meals[si];
+      const options = arr(pm.options).map(o => ({id: o.id, text: o.text}));
+      const keep = i => (om && om.picks[i] && options.some(o => o.id === om.picks[i])) ? om.picks[i] : null;
+      return {name: pm.name, chosen: pm.chosen || null, picks: [keep(0), keep(1)], options};
+    }),
+    activities: arr(pd.activities).map(a => { const oa = old[d] && old[d].activities.find(x => x.id === a.id); return {id: a.id, text: a.text, scores: oa ? oa.scores : ['', ''], t: oa ? oa.t : null}; })
+  }));
+}
+function applyPicks(i, map){
+  S.days.forEach((d, di) => d.meals.forEach((m, si) => { const id = map && map[di + '_' + si]; m.picks[i] = (id && m.options.some(o => o.id === id)) ? id : null; }));
+}
+
+async function pull(){
+  if (!FIREBASE_URL || !S.role) return;
+  const before = JSON.stringify(S);
+  try {
+    if (!isHost()) {
+      const p = await http('GET', 'plan');
+      if (p) applyPlan(p);
+      const mine = await http('GET', 'picks/' + S.me);
+      if (!dirty['p' + S.me] && (!pulledOnce && S.days.every(d => d.meals.every(m => !m.picks[S.me])))) applyPicks(S.me, mine);
+    } else {
+      for (const i of [0, 1]) { const mp = await http('GET', 'picks/' + i); if (!dirty['p' + i]) applyPicks(i, mp); }
+      if (!pulledOnce && !totals().some(v => v) && !S.days.some(d => d.activities.some(a => a.t))) {
+        const sc = await http('GET', 'scores');
+        if (sc) { S.days.forEach(d => d.activities.forEach(a => { const x = sc[a.id]; if (x) { a.scores = [x.a, x.b]; a.t = x.t || null; } })); }
+      }
+    }
+    pulledOnce = true; syncState = 'ok';
+  } catch(e){ syncState = 'err'; }
+  showStatus();
+  if (JSON.stringify(S) !== before) {
+    save();
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') pendingRender = true; else render();
+  }
+}
+function showStatus(){
+  const el = document.getElementById('sync'); if (!el) return;
+  el.textContent = ({off: 'Sync is off', wait: 'Connecting…', ok: 'Synced', err: 'Not synced yet. Retrying.'})[syncState];
+}
+async function tick(){ await flush(); await pull(); }
+document.addEventListener('focusout', () => { if (pendingRender) { pendingRender = false; setTimeout(() => { if (!document.activeElement || document.activeElement.tagName !== 'INPUT') render(); }, 50); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+if (FIREBASE_URL) { setInterval(tick, 5000); }
+
 /* ---------- views ---------- */
 function pickerView(){
   return `<div class="card"><h2>Who is using this phone?</h2>
@@ -146,6 +239,14 @@ function pickerView(){
     <button class="btn big" data-role="p1">I’m ${esc(pname(1))}</button></div>`;
 }
 
+function confirmView(){
+  const host = pendingRole === 'host';
+  const name = host ? 'the host' : pname(pendingRole === 'p1' ? 1 : 0);
+  return `<div class="card"><h2>Switch to ${esc(name)}?</h2>
+    <p class="hint">${host ? 'This phone will show the scores and let you edit the plan. Only the host should use this.' : 'This phone will show only ' + esc(name) + '’s picks. No scores.'}</p>
+    <button class="btn gold big" data-confirmrole>Yes, I’m ${esc(name)}</button>
+    <button class="btn red big" data-cancelrole>Cancel</button></div>`;
+}
 function playerDay(d){
   const day = S.days[d];
   const meals = day.meals.map((sl, si) => {
@@ -161,7 +262,7 @@ function playerDay(d){
 function hostDay(d){
   const day = S.days[d];
   const meals = day.meals.map((sl, si) => `<div class="card"><h2>${esc(sl.name)}</h2>
-    <p class="hint">Tap a name to record their pick, then lock in the final meal.</p>
+    <p class="hint">Vegetarian only: no meat, fish or gelatin. Tap a name to record their pick, then lock in the final meal.</p>
     ${sl.options.map(o => `<div class="item ${sl.chosen === o.id ? 'chosen' : ''}">
       <div class="row"><div class="title" style="flex:1">${esc(o.text)}</div><button class="ghost" data-delopt="${d}:${si}:${o.id}" aria-label="Remove">×</button></div>
       <div class="row wrapr" style="margin-top:6px">
@@ -217,7 +318,7 @@ function render(){
   const nav = document.getElementById('tabs'), v = document.getElementById('view');
   const pill = document.getElementById('pill');
   if (!S.role) {
-    nav.style.display = 'none'; pill.textContent = ''; v.innerHTML = pickerView(); return;
+    nav.style.display = 'none'; pill.textContent = ''; v.innerHTML = pendingRole ? confirmView() : pickerView(); document.getElementById('foot').textContent = ''; return;
   }
   nav.style.display = 'flex';
   pill.textContent = isHost() ? 'Hosting' : 'Playing as ' + pname(S.me);
@@ -226,10 +327,12 @@ function render(){
   items.push(['settings', 'Settings']);
   if (!items.some(x => x[0] === tab)) tab = 'day0';
   nav.innerHTML = items.map(([k, l]) => `<button class="single ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
-  if (tab === 'scores') v.innerHTML = scoresView();
+  if (pendingRole) v.innerHTML = confirmView();
+  else if (tab === 'scores') v.innerHTML = scoresView();
   else if (tab === 'settings') v.innerHTML = settingsView();
   else { const d = +tab.slice(3); v.innerHTML = isHost() ? hostDay(d) : playerDay(d); }
   document.getElementById('foot').textContent = isHost() ? 'Scores stay on this phone only.' : '';
+  showStatus();
 }
 
 /* ---------- actions ---------- */
@@ -238,45 +341,51 @@ document.addEventListener('click', e => {
   const ds = b.dataset;
   if (ds.tab) { tab = ds.tab; confirmReset = false; render(); document.getElementById('scroll').scrollTop = 0; return; }
   if (ds.role) {
-    S.role = ds.role === 'host' ? 'host' : 'player';
-    if (S.role === 'player') S.me = ds.role === 'p1' ? 1 : 0;
-    tab = 'day0'; confirmReset = false;
+    const cur = S.role ? (isHost() ? 'host' : 'p' + S.me) : null;
+    if (ds.role === cur) return;
+    pendingRole = ds.role; render(); return;
+  } else if (ds.cancelrole != null) { pendingRole = null; render(); return; }
+  else if (ds.confirmrole != null) {
+    S.role = pendingRole === 'host' ? 'host' : 'player';
+    if (S.role === 'player') S.me = pendingRole === 'p1' ? 1 : 0; else { touch('plan'); touch('scores'); }
+    pendingRole = null; tab = 'day0'; confirmReset = false; pulledOnce = false;
+    setTimeout(tick, 100);
   } else if (ds.pick) {
     const [d, si, id, i] = ds.pick.split(':'); const sl = S.days[+d].meals[+si];
-    sl.picks[+i] = sl.picks[+i] === id ? null : id;
+    sl.picks[+i] = sl.picks[+i] === id ? null : id; touch('p' + i);
   } else if (ds.lock) {
     const [d, si, id] = ds.lock.split(':'); const sl = S.days[+d].meals[+si];
-    sl.chosen = sl.chosen === id ? null : id;
+    sl.chosen = sl.chosen === id ? null : id; touch('plan');
   } else if (ds.delopt) {
     const [d, si, id] = ds.delopt.split(':'); const sl = S.days[+d].meals[+si];
     sl.options = sl.options.filter(o => o.id !== id);
-    sl.picks = sl.picks.map(p => p === id ? null : p); if (sl.chosen === id) sl.chosen = null;
+    sl.picks = sl.picks.map(p => p === id ? null : p); if (sl.chosen === id) sl.chosen = null; touch('plan'); touch('p0'); touch('p1');
   } else if (ds.addopt) {
     const [d, si] = ds.addopt.split(':'); const el = document.getElementById(`addopt-${d}-${si}`);
     const text = el.value.trim(); if (!text) return;
-    S.days[+d].meals[+si].options.push({id: uid(), text});
+    S.days[+d].meals[+si].options.push({id: uid(), text}); touch('plan');
   } else if (ds.addact != null) {
     const el = document.getElementById('addact-' + ds.addact); const text = el.value.trim(); if (!text) return;
-    S.days[+ds.addact].activities.push({id: uid(), text, scores: ['', ''], t: null});
+    S.days[+ds.addact].activities.push({id: uid(), text, scores: ['', ''], t: null}); touch('plan');
   } else if (ds.delact) {
-    const [d, id] = ds.delact.split(':'); S.days[+d].activities = S.days[+d].activities.filter(a => a.id !== id);
+    const [d, id] = ds.delact.split(':'); S.days[+d].activities = S.days[+d].activities.filter(a => a.id !== id); touch('plan'); touch('scores');
   } else if (ds.step) {
     const [d, id, i, n] = ds.step.split(':'); const a = S.days[+d].activities.find(x => x.id === id);
-    a.scores[+i] = (Number(a.scores[+i]) || 0) + Number(n); a.t = Date.now();
+    a.scores[+i] = (Number(a.scores[+i]) || 0) + Number(n); a.t = Date.now(); touch('scores');
   } else if (ds.showwinner != null) { S.winnerShown = true; }
   else if (ds.hidewinner != null) { S.winnerShown = false; }
   else if (ds.reset != null) {
     if (!confirmReset) { confirmReset = true; render(); return; }
-    S.days.forEach(d => d.activities.forEach(a => { a.scores = ['', '']; a.t = null; })); S.winnerShown = false; confirmReset = false;
+    S.days.forEach(d => d.activities.forEach(a => { a.scores = ['', '']; a.t = null; })); S.winnerShown = false; confirmReset = false; touch('scores');
   } else return;
   save(); render();
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.player != null) { S.players[+t.dataset.player] = t.value; save(); }
+  if (t.dataset.player != null) { S.players[+t.dataset.player] = t.value; touch('plan'); }
   else if (t.dataset.score) {
     const [d, id, i] = t.dataset.score.split(':'); const a = S.days[+d].activities.find(x => x.id === id);
-    a.scores[+i] = t.value; a.t = Date.now(); save();
+    a.scores[+i] = t.value; a.t = Date.now(); touch('scores');
   }
 });
 document.addEventListener('change', e => { if (e.target.dataset.score) render(); });
@@ -342,6 +451,7 @@ try {
   document.head.appendChild(l);
 } catch(e){}
 render();
+tick();
 </script>
 </body>
 </html>
