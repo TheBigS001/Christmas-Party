@@ -24,35 +24,42 @@ html,body{margin:0;min-height:100%}
 body{
   font-family:var(--body);color:var(--cream);
   background:radial-gradient(1200px 600px at 50% -10%,#b3182f 0%,var(--red) 35%,var(--red-deep) 75%,var(--red-dark) 100%) fixed;
-  padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom));
+  padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));
 }
-header{text-align:center;padding:26px 18px 8px}
-header h1{font-family:var(--display);font-weight:800;font-size:2rem;margin:0;color:var(--gold-soft);letter-spacing:.01em;text-shadow:0 2px 0 var(--red-dark)}
-.wrap{max-width:640px;margin:0 auto;padding:0 14px}
-.tabs{display:flex;gap:6px;margin:14px 0;overflow-x:auto}
-.tabs button{flex:1;min-width:max-content;padding:11px 14px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold-soft);font:800 .95rem var(--body)}
+header{text-align:center;padding:18px 18px 4px}
+header h1{font-family:var(--display);font-weight:800;font-size:1.7rem;margin:0;color:var(--gold-soft);letter-spacing:.01em;text-shadow:0 2px 0 var(--red-dark)}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#5e0a16,#3b0610);border-top:3px solid var(--gold)}
+.tabs button{flex:1;min-height:52px;padding:6px 2px;border-radius:14px;border:0;background:transparent;color:var(--gold-soft);font:800 .8rem var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button .ic{font-size:1.3rem;line-height:1}
 .tabs button.on{background:var(--gold);color:var(--red-dark)}
-.card{background:rgba(255,246,226,.97);color:var(--ink);border-radius:18px;padding:16px;margin:12px 0;border:2px solid var(--gold);box-shadow:0 6px 0 var(--red-dark)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:46px;height:46px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green-deep);font:800 1.4rem var(--body);padding:0}
+.stepper input{width:64px}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input{-webkit-user-select:text;user-select:text}
+.card{background:rgba(255,246,226,.97);color:var(--ink);border-radius:18px;padding:14px;margin:12px 0;border:2px solid var(--gold);box-shadow:0 6px 0 var(--red-dark)}
 .card h2{font-family:var(--display);margin:0 0 10px;font-size:1.25rem;color:var(--red)}
 .card h3{margin:0 0 6px;font-size:1rem;color:var(--green-deep)}
 .row{display:flex;gap:8px;align-items:center}
 .row.wrapr{flex-wrap:wrap}
-input[type=text],input[type=number]{width:100%;padding:11px 12px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
+input[type=text],input[type=number]{width:100%;min-height:48px;padding:11px 12px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
 input:focus{outline:3px solid var(--green);outline-offset:1px}
-button.btn{padding:11px 16px;border-radius:12px;border:0;background:var(--green);color:#fff;font:800 .95rem var(--body);box-shadow:0 3px 0 var(--green-deep);cursor:pointer;white-space:nowrap}
+button.btn{min-height:48px;padding:11px 18px;border-radius:12px;border:0;background:var(--green);color:#fff;font:800 .95rem var(--body);box-shadow:0 3px 0 var(--green-deep);cursor:pointer;white-space:nowrap}
 button.btn.red{background:var(--red);box-shadow:0 3px 0 var(--red-dark)}
 button.btn.gold{background:var(--gold);color:var(--red-dark);box-shadow:0 3px 0 #a67c1c}
 button.btn:active{transform:translateY(2px);box-shadow:none}
-button.ghost{background:none;border:0;color:var(--red);font:800 1.1rem var(--body);padding:6px 10px;cursor:pointer}
+button.ghost{background:none;border:0;color:var(--red);font:800 1.2rem var(--body);min-width:44px;min-height:44px;cursor:pointer}
 .item{border-top:2px dashed #e5d29b;padding:12px 0}
 .item:first-of-type{border-top:0}
 .item .title{font-weight:800;font-size:1.05rem}
 .chosen{background:#e9f5ec;border-radius:12px;padding:12px;border:2px solid var(--green)}
-.chip{padding:8px 12px;border-radius:999px;border:2px solid #cdb36a;background:#fff;color:var(--ink);font:800 .85rem var(--body);cursor:pointer}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #cdb36a;background:#fff;color:var(--ink);font:800 .85rem var(--body);cursor:pointer}
 .chip.on{background:var(--green);border-color:var(--green-deep);color:#fff}
 .score{display:flex;align-items:center;gap:6px}
-.score label{flex:1;font-weight:800;font-size:.9rem}
-.score input{width:78px;text-align:center}
+.score label{flex:1;font-weight:800;font-size:1rem}
+.stepper input{text-align:center;padding:8px 4px}
 .empty{color:#7a5a5f;font-weight:700;padding:4px 0}
 .board .p{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:2px dashed #e5d29b}
 .board .p:first-of-type{border-top:0}
@@ -71,7 +78,7 @@ button.ghost{background:none;border:0;color:var(--red);font:800 1.1rem var(--bod
 <div class="wrap">
   <nav class="tabs" id="tabs"></nav>
   <main id="view"></main>
-  <p class="note">Data saves on this device only.</p>
+  <p class="note">Saved on this phone only.</p>
 </div>
 
 <script>
@@ -98,9 +105,9 @@ function totals(){
 }
 
 function renderTabs(){
-  const items = [['players','Players'], ...S.days.map((_, i) => ['day' + i, 'Day ' + (i + 1)]), ['board','Scores']];
-  document.getElementById('tabs').innerHTML = items.map(([k, l]) =>
-    `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
+  const items = [['players','Us','🎅'], ...S.days.map((_, i) => ['day' + i, 'Day ' + (i + 1), ['🎄','⛄','🎁'][i]]), ['board','Scores','🏆']];
+  document.getElementById('tabs').innerHTML = items.map(([k, l, ic]) =>
+    `<button class="${tab === k ? 'on' : ''}" data-tab="${k}"><span class="ic">${ic}</span>${l}</button>`).join('');
 }
 
 function render(){
@@ -133,7 +140,7 @@ function dayView(d){
       <div class="row"><div class="title" style="flex:1">${esc(a.text)}</div>
         <button class="ghost" data-delact="${d}:${a.id}" aria-label="Remove">✕</button></div>
       <div style="margin-top:8px;display:grid;gap:6px">${[0, 1].map(i => `<div class="score"><label>${esc(pname(i))}</label>
-        <input type="number" inputmode="numeric" data-score="${d}:${a.id}:${i}" value="${a.scores && a.scores[i] !== '' && a.scores[i] != null ? a.scores[i] : ''}" placeholder="0"></div>`).join('')}</div>
+        <div class="stepper"><button data-step="${d}:${a.id}:${i}:-1" aria-label="Minus one">−</button><input type="number" inputmode="numeric" data-score="${d}:${a.id}:${i}" value="${a.scores && a.scores[i] !== '' && a.scores[i] != null ? a.scores[i] : ''}" placeholder="0"><button data-step="${d}:${a.id}:${i}:1" aria-label="Plus one">+</button></div></div>`).join('')}</div>
     </div>`).join('') || `<div class="empty">No activities added yet.</div>`;
 
   return `<div class="card"><h2>Meals</h2>${meals}
@@ -163,13 +170,16 @@ function boardView(){
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset;
-  if (ds.tab) { tab = ds.tab; render(); return; }
+  if (ds.tab) { tab = ds.tab; render(); window.scrollTo(0, 0); return; }
   if (ds.addmeal != null) {
     const el = document.getElementById('newmeal'); const text = el.value.trim(); if (!text) return;
     S.days[+ds.addmeal].meals.push({id: uid(), text, votes: [], chosen: false});
   } else if (ds.addact != null) {
     const el = document.getElementById('newact'); const text = el.value.trim(); if (!text) return;
     S.days[+ds.addact].activities.push({id: uid(), text, scores: ['', '']});
+  } else if (ds.step) {
+    const [d, id, i, n] = ds.step.split(':'); const a = S.days[+d].activities.find(x => x.id === id);
+    a.scores[+i] = (Number(a.scores[+i]) || 0) + Number(n);
   } else if (ds.vote) {
     const [d, id, i] = ds.vote.split(':'); const m = S.days[+d].meals.find(x => x.id === id);
     m.votes = m.votes || []; const k = m.votes.indexOf(+i);
@@ -253,6 +263,13 @@ try {
   document.getElementById('favicon').href = drawIcon(64);
 } catch(e){}
 
+try {
+  const m = {name:'Christmas', short_name:'Christmas', start_url:'./', display:'standalone', background_color:'#5e0a16', theme_color:'#7a0f1c',
+    icons:[{src:drawIcon(512), sizes:'512x512', type:'image/png'}]};
+  const l = document.createElement('link'); l.rel = 'manifest';
+  l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], {type:'application/manifest+json'}));
+  document.head.appendChild(l);
+} catch(e){}
 render();
 </script>
 </body>
