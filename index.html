@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a0f1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Christmas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Christmas</title>
+<link rel="icon" id="favicon" href="data:,">
+<link rel="apple-touch-icon" id="touchicon" href="">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#9b1428; --red-deep:#5e0a16; --red-dark:#3b0610;
+  --gold:#e8b94a; --gold-soft:#f6dc92; --green:#1f6b3a; --green-deep:#12452a;
+  --cream:#fff6e2; --ink:#2a0a10;
+  --display:'Fraunces',Georgia,serif; --body:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--body);color:var(--cream);
+  background:radial-gradient(1200px 600px at 50% -10%,#b3182f 0%,var(--red) 35%,var(--red-deep) 75%,var(--red-dark) 100%) fixed;
+  padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom));
+}
+header{text-align:center;padding:26px 18px 8px}
+header h1{font-family:var(--display);font-weight:800;font-size:2rem;margin:0;color:var(--gold-soft);letter-spacing:.01em;text-shadow:0 2px 0 var(--red-dark)}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+.tabs{display:flex;gap:6px;margin:14px 0;overflow-x:auto}
+.tabs button{flex:1;min-width:max-content;padding:11px 14px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold-soft);font:800 .95rem var(--body)}
+.tabs button.on{background:var(--gold);color:var(--red-dark)}
+.card{background:rgba(255,246,226,.97);color:var(--ink);border-radius:18px;padding:16px;margin:12px 0;border:2px solid var(--gold);box-shadow:0 6px 0 var(--red-dark)}
+.card h2{font-family:var(--display);margin:0 0 10px;font-size:1.25rem;color:var(--red)}
+.card h3{margin:0 0 6px;font-size:1rem;color:var(--green-deep)}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrapr{flex-wrap:wrap}
+input[type=text],input[type=number]{width:100%;padding:11px 12px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
+input:focus{outline:3px solid var(--green);outline-offset:1px}
+button.btn{padding:11px 16px;border-radius:12px;border:0;background:var(--green);color:#fff;font:800 .95rem var(--body);box-shadow:0 3px 0 var(--green-deep);cursor:pointer;white-space:nowrap}
+button.btn.red{background:var(--red);box-shadow:0 3px 0 var(--red-dark)}
+button.btn.gold{background:var(--gold);color:var(--red-dark);box-shadow:0 3px 0 #a67c1c}
+button.btn:active{transform:translateY(2px);box-shadow:none}
+button.ghost{background:none;border:0;color:var(--red);font:800 1.1rem var(--body);padding:6px 10px;cursor:pointer}
+.item{border-top:2px dashed #e5d29b;padding:12px 0}
+.item:first-of-type{border-top:0}
+.item .title{font-weight:800;font-size:1.05rem}
+.chosen{background:#e9f5ec;border-radius:12px;padding:12px;border:2px solid var(--green)}
+.chip{padding:8px 12px;border-radius:999px;border:2px solid #cdb36a;background:#fff;color:var(--ink);font:800 .85rem var(--body);cursor:pointer}
+.chip.on{background:var(--green);border-color:var(--green-deep);color:#fff}
+.score{display:flex;align-items:center;gap:6px}
+.score label{flex:1;font-weight:800;font-size:.9rem}
+.score input{width:78px;text-align:center}
+.empty{color:#7a5a5f;font-weight:700;padding:4px 0}
+.board .p{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:2px dashed #e5d29b}
+.board .p:first-of-type{border-top:0}
+.board .rank{width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--red-dark);font:800 1rem var(--display);display:grid;place-items:center}
+.board .name{flex:1;font-weight:800;font-size:1.1rem}
+.board .pts{font:800 1.5rem var(--display);color:var(--red)}
+.winner{text-align:center;background:linear-gradient(160deg,var(--green),var(--green-deep));color:var(--cream);border-color:var(--gold)}
+.winner h2{color:var(--gold-soft);font-size:1.6rem}
+.hide{display:none}
+.note{font-size:.8rem;opacity:.85;text-align:center;margin:18px 0}
+@media (prefers-reduced-motion:no-preference){.winner{animation:pop .5s ease}@keyframes pop{from{transform:scale(.92);opacity:0}}}
+</style>
+</head>
+<body>
+<header><h1 id="title">Christmas</h1></header>
+<div class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+  <main id="view"></main>
+  <p class="note">Data saves on this device only.</p>
+</div>
+
+<script>
+const DAYS = 3;
+const KEY = 'xmas-base-v2';
+const blank = () => ({
+  players: ['Surbhi', 'Shobhit'],
+  days: Array.from({length: DAYS}, () => ({meals: [], activities: []})),
+  winnerShown: false
+});
+let S = load();
+let tab = 'players';
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || blank(); } catch(e){ return blank(); } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pname = i => S.players[i].trim() || ('Player ' + (i + 1));
+
+function totals(){
+  const t = [0, 0];
+  S.days.forEach(d => d.activities.forEach(a => a.scores && a.scores.forEach((v, i) => t[i] += Number(v) || 0)));
+  return t;
+}
+
+function renderTabs(){
+  const items = [['players','Players'], ...S.days.map((_, i) => ['day' + i, 'Day ' + (i + 1)]), ['board','Scores']];
+  document.getElementById('tabs').innerHTML = items.map(([k, l]) =>
+    `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
+}
+
+function render(){
+  renderTabs();
+  const v = document.getElementById('view');
+  if (tab === 'players') v.innerHTML = playersView();
+  else if (tab === 'board') v.innerHTML = boardView();
+  else v.innerHTML = dayView(+tab.slice(3));
+}
+
+function playersView(){
+  return `<div class="card"><h2>Players</h2>` +
+    S.players.map((p, i) => `<div class="row" style="margin:8px 0"><input type="text" data-player="${i}" value="${esc(p)}" placeholder="Name"></div>`).join('') +
+    `</div>`;
+}
+
+function dayView(d){
+  const day = S.days[d];
+  const meals = day.meals.map(m => {
+    const votes = m.votes || [];
+    const chips = [0, 1].map(i => `<button class="chip ${votes.includes(i) ? 'on' : ''}" data-vote="${d}:${m.id}:${i}">${esc(pname(i))}</button>`).join('');
+    return `<div class="item ${m.chosen ? 'chosen' : ''}">
+      <div class="row"><div class="title" style="flex:1">${esc(m.text)}</div>
+        <button class="chip ${m.chosen ? 'on' : ''}" data-choose="${d}:${m.id}">${m.chosen ? 'Chosen' : 'Choose'}</button>
+        <button class="ghost" data-delmeal="${d}:${m.id}" aria-label="Remove">✕</button></div>
+      <div class="row wrapr" style="margin-top:8px">${chips}</div></div>`;
+  }).join('') || `<div class="empty">No meals added yet.</div>`;
+
+  const acts = day.activities.map(a => `<div class="item">
+      <div class="row"><div class="title" style="flex:1">${esc(a.text)}</div>
+        <button class="ghost" data-delact="${d}:${a.id}" aria-label="Remove">✕</button></div>
+      <div style="margin-top:8px;display:grid;gap:6px">${[0, 1].map(i => `<div class="score"><label>${esc(pname(i))}</label>
+        <input type="number" inputmode="numeric" data-score="${d}:${a.id}:${i}" value="${a.scores && a.scores[i] !== '' && a.scores[i] != null ? a.scores[i] : ''}" placeholder="0"></div>`).join('')}</div>
+    </div>`).join('') || `<div class="empty">No activities added yet.</div>`;
+
+  return `<div class="card"><h2>Meals</h2>${meals}
+      <div class="row" style="margin-top:12px"><input type="text" id="newmeal" placeholder="Add a meal"><button class="btn" data-addmeal="${d}">Add</button></div></div>
+    <div class="card"><h2>Activities</h2>${acts}
+      <div class="row" style="margin-top:12px"><input type="text" id="newact" placeholder="Add an activity"><button class="btn" data-addact="${d}">Add</button></div></div>`;
+}
+
+function boardView(){
+  const t = totals();
+  const order = [0, 1].sort((a, b) => t[b] - t[a]);
+  const top = t[order[0]];
+  const leaders = order.filter(i => t[i] === top);
+  let html = `<div class="card board"><h2>Scoreboard</h2>` +
+    order.map((i, r) => `<div class="p"><div class="rank">${r + 1}</div><div class="name">${esc(pname(i))}</div><div class="pts">${t[i]}</div></div>`).join('') + `</div>`;
+  if (S.winnerShown) {
+    html += `<div class="card winner"><h2>${leaders.length > 1 ? 'It’s a tie!' : 'Winner'}</h2>
+      <div style="font:800 1.8rem var(--display)">${leaders.map(i => esc(pname(i))).join(' & ')}</div>
+      <p style="margin:6px 0 0">${top} points</p></div>
+      <button class="btn red" data-hidewinner style="width:100%">Hide winner</button>`;
+  } else {
+    html += `<button class="btn gold" data-showwinner style="width:100%;padding:15px">Reveal the winner</button>`;
+  }
+  return html;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ds = b.dataset;
+  if (ds.tab) { tab = ds.tab; render(); return; }
+  if (ds.addmeal != null) {
+    const el = document.getElementById('newmeal'); const text = el.value.trim(); if (!text) return;
+    S.days[+ds.addmeal].meals.push({id: uid(), text, votes: [], chosen: false});
+  } else if (ds.addact != null) {
+    const el = document.getElementById('newact'); const text = el.value.trim(); if (!text) return;
+    S.days[+ds.addact].activities.push({id: uid(), text, scores: ['', '']});
+  } else if (ds.vote) {
+    const [d, id, i] = ds.vote.split(':'); const m = S.days[+d].meals.find(x => x.id === id);
+    m.votes = m.votes || []; const k = m.votes.indexOf(+i);
+    k > -1 ? m.votes.splice(k, 1) : m.votes.push(+i);
+  } else if (ds.choose) {
+    const [d, id] = ds.choose.split(':'); const meals = S.days[+d].meals;
+    meals.forEach(m => m.chosen = (m.id === id) ? !m.chosen : false);
+  } else if (ds.delmeal) {
+    const [d, id] = ds.delmeal.split(':'); S.days[+d].meals = S.days[+d].meals.filter(x => x.id !== id);
+  } else if (ds.delact) {
+    const [d, id] = ds.delact.split(':'); S.days[+d].activities = S.days[+d].activities.filter(x => x.id !== id);
+  } else if (ds.showwinner != null) { S.winnerShown = true; }
+  else if (ds.hidewinner != null) { S.winnerShown = false; }
+  else return;
+  save(); render();
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.player != null) { S.players[+t.dataset.player] = t.value; save(); }
+  else if (t.dataset.score) {
+    const [d, id, i] = t.dataset.score.split(':');
+    const a = S.days[+d].activities.find(x => x.id === id); a.scores[+i] = t.value; save();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.target.id === 'newmeal' || e.target.id === 'newact')) {
+    const sel = e.target.id === 'newmeal' ? '[data-addmeal]' : '[data-addact]';
+    document.querySelector(sel).click();
+  }
+});
+
+/* ---------- App icon (drawn at runtime, used for home screen + favicon) ---------- */
+function drawIcon(size){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d'), s = size / 512;
+  x.scale(s, s);
+  // red background
+  let g = x.createRadialGradient(256, 150, 20, 256, 300, 420);
+  g.addColorStop(0, '#d12a3f'); g.addColorStop(.55, '#9b1428'); g.addColorStop(1, '#4a0812');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+  // snow dots
+  x.fillStyle = 'rgba(255,246,226,.55)';
+  [[60,70,5],[130,40,4],[430,60,6],[470,150,4],[40,200,4],[460,280,5],[80,330,5],[420,400,4],[50,440,6],[300,40,3],[200,90,3]]
+    .forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
+  // gold ring
+  x.lineWidth = 14; x.strokeStyle = '#e8b94a';
+  x.beginPath(); x.arc(256, 256, 218, 0, 7); x.stroke();
+  x.lineWidth = 4; x.strokeStyle = '#f6dc92';
+  x.beginPath(); x.arc(256, 256, 232, 0, 7); x.stroke();
+  // tree (3 green tiers)
+  const tiers = [[256,95,170,205,'#2e8a4e'],[256,160,205,285,'#1f6b3a'],[256,235,245,360,'#12452a']];
+  tiers.forEach(([cx, top, hw, bot, col]) => {
+    x.fillStyle = col; x.beginPath();
+    x.moveTo(cx, top); x.lineTo(cx + hw * .62, bot); x.lineTo(cx - hw * .62, bot); x.closePath(); x.fill();
+    x.strokeStyle = '#e8b94a'; x.lineWidth = 5; x.stroke();
+  });
+  // trunk
+  x.fillStyle = '#6b3b1a'; x.fillRect(236, 358, 40, 50);
+  x.strokeStyle = '#e8b94a'; x.lineWidth = 4; x.strokeRect(236, 358, 40, 50);
+  // garland lights
+  [[222,150,'#e8b94a'],[292,175,'#c9162d'],[200,225,'#c9162d'],[268,250,'#e8b94a'],[178,300,'#e8b94a'],[250,320,'#c9162d'],[320,305,'#e8b94a'],[205,345,'#c9162d']]
+    .forEach(([a, b, col]) => { x.fillStyle = col; x.beginPath(); x.arc(a, b, 11, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.arc(a - 3, b - 3, 3.5, 0, 7); x.fill(); });
+  // star
+  x.fillStyle = '#f6dc92'; x.strokeStyle = '#e8b94a'; x.lineWidth = 5; x.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 22 : 52, a = -Math.PI / 2 + i * Math.PI / 5;
+    const px = 256 + r * Math.cos(a), py = 78 + r * Math.sin(a);
+    i ? x.lineTo(px, py) : x.moveTo(px, py);
+  }
+  x.closePath(); x.fill(); x.stroke();
+  // ribbon bow at base
+  x.fillStyle = '#e8b94a';
+  x.beginPath(); x.moveTo(256, 440); x.quadraticCurveTo(190, 400, 175, 450); x.quadraticCurveTo(210, 475, 256, 440); x.fill();
+  x.beginPath(); x.moveTo(256, 440); x.quadraticCurveTo(322, 400, 337, 450); x.quadraticCurveTo(302, 475, 256, 440); x.fill();
+  x.fillStyle = '#c9162d'; x.beginPath(); x.arc(256, 442, 13, 0, 7); x.fill();
+  return c.toDataURL('image/png');
+}
+try {
+  document.getElementById('touchicon').href = drawIcon(180);
+  document.getElementById('favicon').href = drawIcon(64);
+} catch(e){}
+
+render();
+</script>
+</body>
+</html>
