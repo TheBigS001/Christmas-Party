@@ -90,6 +90,9 @@ button.ghost{background:none;border:0;color:var(--red);font:800 1.2rem var(--bod
 
 .err{color:#b3121f;font-weight:800;margin:6px 0}
 .linkbtn{display:block;width:100%;background:none;border:0;color:var(--red);font:800 .95rem var(--body);padding:14px 8px;text-decoration:underline;cursor:pointer}
+input[type=time]{min-height:48px;padding:10px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
+.sched{display:flex;gap:8px;align-items:center;padding:6px 0}
+.sched .t{min-width:62px;font:800 1.05rem var(--display);color:var(--red)}
 input[type=password]{width:100%;min-height:48px;padding:11px 12px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
 button:disabled{opacity:.6}
 </style>
@@ -119,7 +122,7 @@ const ACTS = [['Bowling','Mini golf','Quiz night'],['Escape room','Karaoke','Coo
 
 const defaultPlan = () => ({days: MEALS.map((ms, d) => ({
   meals: SLOTS.map((name, s) => ({name, chosen: null, options: ms[s].map(text => ({id: uid(), text}))})),
-  activities: ACTS[d].map(text => ({id: uid(), text}))}))});
+  activities: ACTS[d].map(text => ({id: uid(), text})), schedule: []}))});
 const fresh = () => ({role: null, key: null, pw: '', pid: null, myName: '', joinT: 0, plan: null, players: {}, picks: {}, scores: {}, winnerShown: false, locked: false, notice: ''});
 function load(){ try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){ return fresh(); } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
@@ -163,10 +166,12 @@ async function http(method, key, p, body){
 }
 const planOut = p => ({days: p.days.map(d => ({
   meals: d.meals.map(m => ({name: m.name, chosen: m.chosen || '', options: m.options.map(o => ({id: o.id, text: o.text}))})),
-  activities: d.activities.map(a => ({id: a.id, text: a.text}))}))});
+  activities: d.activities.map(a => ({id: a.id, text: a.text})),
+  schedule: (d.schedule || []).map(x => ({id: x.id, time: x.time || '', text: x.text || ''}))}))});
 const planIn = p => ({days: arr(p.days).map(pd => ({
   meals: arr(pd.meals).map(pm => ({name: pm.name, chosen: pm.chosen || null, options: arr(pm.options).map(o => ({id: o.id, text: o.text}))})),
-  activities: arr(pd.activities).map(a => ({id: a.id, text: a.text}))}))});
+  activities: arr(pd.activities).map(a => ({id: a.id, text: a.text})),
+  schedule: arr(pd.schedule).map(x => ({id: x.id, time: x.time || '', text: x.text || ''}))}))});
 function scoresOut(){
   const ids = new Set(); S.plan.days.forEach(d => d.activities.forEach(a => ids.add(a.id)));
   const o = {}; Object.keys(S.scores).forEach(aid => { if (ids.has(aid)) o[aid] = S.scores[aid]; }); return o;
@@ -343,6 +348,16 @@ function confirmLeaveView(){
     <button class="btn red big" data-cancelleave>Cancel</button></div>`;
 }
 
+const sortedSched = d => (S.plan.days[d].schedule || []).slice().sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+function scheduleCard(d){
+  const list = sortedSched(d);
+  if (!isHost()) {
+    return `<div class="card"><h2>Schedule</h2>` + (list.length ? list.map(x => `<div class="sched"><div class="t">${esc(x.time || '')}</div><div class="title">${esc(x.text)}</div></div>`).join('') : '<div class="empty">No schedule yet.</div>') + `</div>`;
+  }
+  return `<div class="card"><h2>Schedule</h2>` +
+    (list.map(x => `<div class="sched"><input type="time" data-st="${d}:${x.id}" value="${esc(x.time || '')}" style="width:112px;flex:none"><input type="text" data-sx="${d}:${x.id}" value="${esc(x.text)}" maxlength="80" placeholder="What’s happening"><button class="ghost" data-delsched="${d}:${x.id}" aria-label="Remove">×</button></div>`).join('') || '<div class="empty">Nothing scheduled yet.</div>') +
+    `<div class="row" style="margin-top:12px"><input type="time" id="addst-${d}" style="width:112px;flex:none"><input type="text" id="addsx-${d}" placeholder="Add to schedule" maxlength="80"><button class="btn" data-addsched="${d}">Add</button></div></div>`;
+}
 function playerDay(d){
   const day = S.plan.days[d];
   const meals = day.meals.map((sl, si) => {
@@ -353,7 +368,7 @@ function playerDay(d){
       ${sl.options.map(o => `<button class="opt ${mine === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${S.pid}">${esc(o.text)}</button>`).join('') || '<div class="empty">Nothing to pick yet.</div>'}</div>`;
   }).join('');
   const acts = `<div class="card"><h2>Activities</h2>${day.activities.length ? `<ul class="pls">${day.activities.map(a => `<li>${esc(a.text)}</li>`).join('')}</ul>` : '<div class="empty">Nothing planned yet.</div>'}</div>`;
-  return meals + acts;
+  return scheduleCard(d) + meals + acts;
 }
 function hostDay(d){
   const day = S.plan.days[d], ps = pids();
@@ -368,7 +383,7 @@ function hostDay(d){
   const acts = `<div class="card"><h2>Activities</h2>
     ${day.activities.map(a => `<div class="item"><div class="row"><div class="title" style="flex:1">${esc(a.text)}</div><button class="ghost" data-delact="${d}:${a.id}" aria-label="Remove">×</button></div></div>`).join('') || '<div class="empty">No activities yet.</div>'}
     <div class="row" style="margin-top:12px"><input type="text" id="addact-${d}" placeholder="Add an activity"><button class="btn" data-addact="${d}">Add</button></div></div>`;
-  return meals + acts;
+  return scheduleCard(d) + meals + acts;
 }
 function scoresView(){
   const ps = pids(), t = totals();
@@ -472,6 +487,12 @@ document.addEventListener('click', e => {
     const [aid, pid, n] = ds.step.split(':');
     const s = S.scores[aid] = S.scores[aid] || {v: {}, t: 0};
     s.v = s.v || {}; s.v[pid] = (Number(s.v[pid]) || 0) + Number(n); s.t = Date.now(); touch('scores');
+  } else if (ds.addsched != null) {
+    const d = +ds.addsched; const text = document.getElementById('addsx-' + d).value.trim(); if (!text) return;
+    const time = document.getElementById('addst-' + d).value;
+    const day = S.plan.days[d]; day.schedule = day.schedule || []; day.schedule.push({id: uid(), time, text}); touch('plan');
+  } else if (ds.delsched) {
+    const [d, id] = ds.delsched.split(':'); const day = S.plan.days[+d]; day.schedule = (day.schedule || []).filter(x => x.id !== id); touch('plan');
   } else if (ds.rmplayer) {
     if (confirmKey !== 'rm:' + ds.rmplayer) { confirmKey = 'rm:' + ds.rmplayer; render(); return; }
     delete S.players[ds.rmplayer]; delete S.picks[ds.rmplayer]; confirmKey = ''; touch('remove', ds.rmplayer);
@@ -487,12 +508,16 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.f) F[t.dataset.f] = t.value;
   else if (t.dataset.myname != null) { S.myName = t.value; touch('name'); }
+  else if (t.dataset.st || t.dataset.sx) {
+    const [d, id] = (t.dataset.st || t.dataset.sx).split(':'); const x = (S.plan.days[+d].schedule || []).find(y => y.id === id);
+    if (x) { if (t.dataset.st) x.time = t.value; else x.text = t.value; touch('plan'); }
+  }
   else if (t.dataset.score) {
     const [aid, pid] = t.dataset.score.split(':'); const s = S.scores[aid] = S.scores[aid] || {v: {}, t: 0};
     s.v = s.v || {}; s.v[pid] = t.value === '' ? 0 : Number(t.value); s.t = Date.now(); touch('scores');
   }
 });
-document.addEventListener('change', e => { if (e.target.dataset.score) render(); });
+document.addEventListener('change', e => { if (e.target.dataset.score || e.target.dataset.st) render(); });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.matches('input')) return;
   if (e.target.dataset.f) { const p = document.querySelector('[data-primary]'); if (p) p.click(); }
