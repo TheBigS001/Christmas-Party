@@ -23,7 +23,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#2e0710;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;min-height:100%}body{height:100dvh}
 body{
   font-family:var(--body);color:var(--ivory);line-height:1.35;
   background:radial-gradient(900px 480px at 50% -140px,#7d1b2e 0%,rgba(125,27,46,0) 70%),linear-gradient(#4a0d18,#2e0710);
@@ -34,7 +34,7 @@ body{
 body::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23f6e9c8'%3E%3Ccircle cx='12' cy='20' r='1.2'/%3E%3Ccircle cx='96' cy='44' r='1'/%3E%3Ccircle cx='140' cy='12' r='1.4'/%3E%3Ccircle cx='52' cy='88' r='1'/%3E%3Ccircle cx='124' cy='110' r='1.2'/%3E%3Ccircle cx='28' cy='142' r='1.4'/%3E%3Ccircle cx='84' cy='150' r='1'/%3E%3C/g%3E%3C/svg%3E")}
 input{-webkit-user-select:text;user-select:text}
-.scroll{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:env(safe-area-inset-top) 0 12px}
+.scroll{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:env(safe-area-inset-top) 0 8px}
 header{text-align:center;padding:14px 16px 0}
 header h1{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:0;color:var(--gold-soft);letter-spacing:.02em}
 .wrap{max-width:560px;margin:0 auto;padding:0 14px}
@@ -44,9 +44,9 @@ header h1{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:0;
 body.welcome header{display:none}
 
 /* navigation */
-.tabs{flex:none;display:flex;gap:0;padding:3px 4px calc(env(safe-area-inset-bottom)*.5 + 3px);background:#2e0710;box-shadow:0 -1px 0 rgba(230,207,154,.14);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs{position:relative;flex:none;display:flex;align-items:stretch;gap:0;padding:3px 4px max(3px,env(safe-area-inset-bottom));margin:0;background:#2e0710;box-shadow:0 -1px 0 rgba(230,207,154,.14);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 0 auto;min-width:54px;min-height:46px;padding:4px 6px;border:0;border-radius:8px;background:transparent;color:rgba(246,236,210,.55);font:700 .66rem/1 var(--body);letter-spacing:.02em;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:color .2s}
+.tabs button{flex:1 0 auto;min-width:48px;min-height:44px;padding:4px 6px;border:0;border-radius:8px;background:transparent;color:rgba(246,236,210,.55);font:700 .66rem/1 var(--body);letter-spacing:.02em;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:color .2s}
 .tabs button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tabs button.on{color:var(--gold-soft)}
 #view.enter{animation:viewin .22s ease}
@@ -120,7 +120,7 @@ button.ghost{background:none;border:0;color:var(--mute);font:600 1.5rem var(--bo
 .tlt{font:800 .95rem var(--display);color:var(--wine);text-align:right;padding-top:1px}
 .tld{position:relative;padding:0 0 4px 16px;border-left:2px solid var(--gold-line);font-weight:700;overflow-wrap:anywhere}
 .tld::before{content:"";position:absolute;left:-6px;top:.3em;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--ivory)}
-.sched{display:flex;gap:8px;align-items:center;padding:6px 0}
+.sched{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:6px 0}.sched input[type=text]{flex:1 1 150px;min-width:100px}.sched .chip{flex:0 0 auto}
 .sched input[type=time]{width:104px;flex:none;padding:10px 8px}
 
 /* scores */
@@ -174,7 +174,55 @@ button.ghost{background:none;border:0;color:var(--mute);font:600 1.5rem var(--bo
   @keyframes viewin{from{opacity:0;transform:translateY(6px)}}
 }
 button:disabled{opacity:.55}
-@media (max-width:340px){.wrap{padding:0 10px}.card{padding:14px 12px}.tabs button{min-width:52px;padding:6px 6px}.tli{grid-template-columns:46px 1fr;gap:10px}}
+@media (max-width:340px){.wrap{padding:0 10px}.card{padding:14px 12px}.tabs button{min-width:48px;padding:6px 5px}.tli{grid-template-columns:46px 1fr;gap:10px}}
+
+/* Shared tasks and family scrapbook */
+textarea{width:100%;min-height:86px;padding:11px 12px;border-radius:10px;border:1px solid #d8c796;background:#fff;color:var(--ink);font:600 .95rem var(--body);resize:vertical}
+textarea:focus{outline:2px solid var(--pine);outline-offset:1px}
+.memory-photo{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px}
+.award-ribbon{display:inline-flex;align-items:center;gap:6px;color:var(--gold-soft);font:800 .68rem var(--body);letter-spacing:.12em;text-transform:uppercase}
+.task-assignee{font-size:.72rem;color:var(--mute);font-weight:700}
+.game-intro{padding:8px 4px 16px}
+.game-eyebrow{font:800 .66rem var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 7px}
+.game-intro h2{font:800 1.9rem/1.05 var(--display);color:var(--ivory);margin:0 0 8px}
+.game-intro p{color:rgba(251,246,233,.72);font-size:.88rem;margin:0}
+.game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-height:158px;padding:14px;border:1px solid rgba(230,207,154,.3);border-radius:14px;background:linear-gradient(150deg,#fbf6e9,#eee3c9);color:var(--ink);cursor:pointer}
+.game-glyph{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--wine);color:var(--gold-soft);font:800 1rem var(--display)}
+.game-tile-title{font:800 1.05rem var(--display);color:var(--wine)}
+.game-tile-detail{font-size:.76rem;color:var(--mute);line-height:1.3}
+.game-tile-foot{margin-top:auto;width:100%;display:flex;align-items:center;justify-content:space-between;font-size:.69rem;color:var(--mute);font-weight:800}
+.game-tile-foot b{color:var(--pine)}
+.game-session{max-width:100%;overflow:hidden;background:var(--ivory);color:var(--ink);border:1px solid var(--gold-line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 10px 22px -14px rgba(0,0,0,.6)}
+.game-session h2{font:800 1.35rem var(--display);color:var(--wine);margin:0 0 10px}
+.game-prompt{border-radius:12px;background:#f0e5ca;border:1px solid #dfcca0;padding:18px 14px;text-align:center;font:800 1.35rem var(--display);color:var(--wine);margin:12px 0;overflow-wrap:anywhere}
+.game-question{font:800 1.3rem/1.2 var(--display);color:var(--wine);margin:8px 0 14px}
+.game-category{font:800 .68rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.game-choice-list{display:grid;gap:8px;margin:12px 0}
+.game-choice{width:100%;min-height:50px;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid #d8c796;border-radius:11px;background:#fff;padding:10px 12px;color:var(--ink);font:700 .95rem var(--body)}
+.game-choice span{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#f0e5ca;color:var(--wine);font:800 .8rem var(--body);flex:none}
+.game-choice.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.game-choice.on span{background:#fff;color:var(--pine)}
+.game-player-line,.game-result-line{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--gold-line);padding:10px 0;font-size:.88rem}
+.game-result-line span{flex:1;text-align:right;overflow-wrap:anywhere}
+.game-result-line b.good{color:var(--pine)}.game-result-line b.bad{color:var(--bad)}
+.game-status{font-size:.78rem;color:var(--mute);font-weight:700;margin:10px 0 0}
+.game-scramble{font:800 clamp(1.4rem,8vw,2.4rem) var(--display);letter-spacing:.16em;color:var(--wine);text-align:center;padding:20px 8px;background:#f0e5ca;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+.game-secret{background:#e9f1e4;color:var(--pine-deep)}
+.game-wait{display:flex;gap:5px;justify-content:center;padding:14px}
+.game-wait i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:gamepulse 1s infinite alternate}
+.game-wait i:nth-child(2){animation-delay:.2s}.game-wait i:nth-child(3){animation-delay:.4s}
+@keyframes gamepulse{to{opacity:.25;transform:translateY(-3px)}}
+.game-score-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--gold-line)}
+.game-score-row:first-child{border-top:0}
+.game-score-row strong{flex:1}
+.game-score-row b{font:800 1.3rem var(--display);color:var(--wine)}
+.game-rank{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#f0e5ca;color:var(--wine);font-weight:800}
+.game-small{font-size:.75rem;color:var(--mute);font-weight:700}
+.game-setup-row{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:350px){.game-grid{gap:7px}.game-tile{padding:11px;min-height:148px}.game-tile-title{font-size:.95rem}}
+@media(prefers-reduced-motion:reduce){.game-wait i{animation:none}}
+
 </style>
 </head>
 <body>
@@ -215,13 +263,14 @@ const ACTS = [['Family quiz|Quiz','Board games|Games','Winter walk|Outdoors'],['
 const defaultPlan = () => ({start: '', days: MEALS.map((ms, d) => ({
   meals: SLOTS.map((name, s) => ({name, chosen: null, options: ms[s].map(r => { const [text, ing, cost] = r.split('|'); return {id: uid(), text, ing, cost: Number(cost) || 0}; })})),
   activities: ACTS[d].map(r => { const [text, cat] = r.split('|'); return {id: uid(), text, cat, confirmed: false}; }), schedule: []}))});
-const fresh = () => ({role: null, key: null, pw: '', pid: null, myName: '', joinT: 0, plan: null, players: {}, picks: {}, av: {}, suggs: {}, scores: {}, budget: {total: '', items: []}, shop: {}, todo: [], winnerShown: false, locked: false, notice: ''});
+const fresh = () => ({role: null, key: null, pw: '', pid: null, myName: '', joinT: 0, plan: null, players: {}, picks: {}, av: {}, suggs: {}, scores: {}, budget: {total: '', items: []}, shop: {}, todo: [], tasks: [], taskTicks: {}, memories: {}, awards: {}, gkey: {}, winnerShown: false, locked: false, notice: ''});
 function load(){ try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){ return fresh(); } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
-const newDirty = () => ({plan: false, scores: false, name: false, budget: false, shop: false, picks: {}, av: {}, sugg: {}, remove: {}});
+const newDirty = () => ({plan: false, scores: false, name: false, budget: false, shop: false, tasks: false, awards: false, picks: {}, av: {}, sugg: {}, taskTicks: {}, memory: {}, remove: {}});
 
 let S = load();
-let tab = S.role === 'host' ? 'home' : 'day0', screen = 'start', ERR = '', BUSY = false, F = {}, tmpKey = null, confirmKey = '', pendingLeave = false, showPw = false, EXP = {};
+S.tasks = Array.isArray(S.tasks) ? S.tasks : []; S.taskTicks = S.taskTicks || {}; S.memories = S.memories || {}; S.awards = S.awards || {}; S.gkey = S.gkey || {};
+let tab = S.role ? 'home' : 'day0', screen = 'start', ERR = '', BUSY = false, F = {}, tmpKey = null, confirmKey = '', pendingLeave = false, showPw = false, EXP = {};
 let dirty = newDirty();
 let flushTimer = null, pulledOnce = false, pendingRender = false, syncState = 'wait';
 class UErr extends Error {}
@@ -232,11 +281,20 @@ const isHost = () => S.role === 'host';
 const sk = (d, si) => d + '_' + si;
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'x';
 const money = n => '£' + (Math.round((Number(n) || 0) * 100) / 100).toFixed(2).replace(/\.00$/, '');
+const shopCategory = name => {
+  const n = String(name).toLowerCase();
+  if (/milk|cheese|yoghurt|yogurt|butter|cream|paneer|halloumi|mozzarella|egg|cream cheese/.test(n)) return 'Dairy, eggs & alternatives';
+  if (/bread|wrap|tortilla|naan|croissant|pastr|bun|bagel|pizza base/.test(n)) return 'Bakery';
+  if (/fruit|berry|berries|banana|apple|orange|onion|garlic|mushroom|tomato|salad|spinach|vegetable|potato|carrot|sprout|pepper|pak choi|cucumber|avocado|lemon/.test(n)) return 'Fruit & vegetables';
+  if (/frozen|ice cream|veggie patty|dumpling|chips/.test(n)) return 'Frozen';
+  if (/bean|lentil|chickpea|passata|tomato soup|rice|pasta|noodle|flour|oat|sugar|spice|coconut milk|syrup|honey|nut|stock|salsa|olive|crisps|granola|yeast/.test(n)) return 'Tinned & dried';
+  return 'Other';
+};
 const pickOf = (pid, d, si) => (S.picks[pid] || {})[sk(d, si)] || null;
 const avOf = (pid, aid) => !!(S.av[pid] || {})[aid];
 const nameOf = pid => pid === 'host' ? 'You' : ((S.players[pid] && S.players[pid].name) || 'Player');
 const pids = () => Object.keys(S.players).sort((a, b) => (S.players[a].t || 0) - (S.players[b].t || 0));
-const voters = () => ['host'].concat(pids());
+const voters = () => pids();
 const when = t => t ? new Date(t).toLocaleString('en-GB', {weekday: 'short', hour: '2-digit', minute: '2-digit'}) : '';
 const scoreOf = (aid, pid) => { const s = S.scores[aid]; return s && s.v && s.v[pid] != null ? s.v[pid] : ''; };
 const actIds = () => { const ids = new Set(); S.plan.days.forEach(d => d.activities.forEach(a => ids.add(a.id))); return ids; };
@@ -270,7 +328,7 @@ function shopItems(){
   S.plan.days.forEach((day, d) => day.meals.forEach(sl => {
     const o = sl.options.find(x => x.id === sl.chosen); if (!o) return;
     String(o.ing || '').split(',').map(x => x.trim()).filter(Boolean).forEach(n => {
-      const k = slug(n); const e = m[k] = m[k] || {k, name: n, uses: []}; e.uses.push('Day ' + (d + 1) + ' ' + sl.name.toLowerCase());
+      const k = slug(n); const e = m[k] = m[k] || {k, name: n, category: shopCategory(n), uses: []}; e.uses.push('Day ' + (d + 1) + ' ' + sl.name.toLowerCase());
     });
   }));
   return Object.values(m).sort((a, b) => a.name.localeCompare(b.name));
@@ -283,7 +341,14 @@ function estimate(){
   }));
   return {est, locked, total, withIng};
 }
+
 const spent = () => S.budget.items.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+const taskTick = (pid, id) => !!((S.taskTicks[pid] || {})[id]);
+const tasksFor = pid => (S.tasks || []).filter(t => t.assignee === 'all' || t.assignee === pid);
+const safeMemoryPhoto = value => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(value || '')) ? value : '';
+const memoryList = () => Object.values(S.memories || {}).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+const dayAwards = d => Array.isArray(S.awards[d]) ? S.awards[d] : [];
+
 
 /* ---------- online ---------- */
 async function hashPw(pw){
@@ -301,13 +366,13 @@ async function http(method, key, p, body){
   } finally { clearTimeout(to); }
 }
 const planOut = p => ({start: p.start || '', days: p.days.map(d => ({
-  meals: d.meals.map(m => ({name: m.name, chosen: m.chosen || '', options: m.options.map(o => ({id: o.id, text: o.text, ing: o.ing || '', cost: Number(o.cost) || 0}))})),
+  meals: d.meals.map(m => ({name: m.name, chosen: m.chosen || '', options: m.options.map(o => ({id: o.id, text: o.text, ing: o.ing || '', instructions: o.instructions || '', cost: Number(o.cost) || 0}))})),
   activities: d.activities.map(a => ({id: a.id, text: a.text, cat: a.cat || 'Other', confirmed: !!a.confirmed})),
-  schedule: (d.schedule || []).map(x => ({id: x.id, time: x.time || '', text: x.text || ''}))}))});
+  schedule: (d.schedule || []).map(x => ({id: x.id, time: x.time || '', text: x.text || '', surprise: !!x.surprise, revealed: !!x.revealed}))}))});
 const planIn = p => ({start: p.start || '', days: arr(p.days).map(pd => ({
-  meals: arr(pd.meals).map(pm => ({name: pm.name, chosen: pm.chosen || null, options: arr(pm.options).map(o => ({id: o.id, text: o.text, ing: o.ing || '', cost: Number(o.cost) || 0}))})),
+  meals: arr(pd.meals).map(pm => ({name: pm.name, chosen: pm.chosen || null, options: arr(pm.options).map(o => ({id: o.id, text: o.text, ing: o.ing || '', instructions: o.instructions || '', cost: Number(o.cost) || 0}))})),
   activities: arr(pd.activities).map(a => ({id: a.id, text: a.text, cat: a.cat || 'Other', confirmed: !!a.confirmed})),
-  schedule: arr(pd.schedule).map(x => ({id: x.id, time: x.time || '', text: x.text || ''}))}))});
+  schedule: arr(pd.schedule).map(x => ({id: x.id, time: x.time || '', text: x.text || '', surprise: !!x.surprise, revealed: !!x.revealed}))}))});
 const budgetOut = () => ({total: Number(S.budget.total) || 0, items: S.budget.items.map(x => ({id: x.id, text: x.text, amount: Number(x.amount) || 0}))});
 const budgetIn = b => ({total: b.total ? String(b.total) : '', items: arr(b.items).map(x => ({id: x.id, text: x.text, amount: Number(x.amount) || 0}))});
 function scoresOut(){
@@ -324,7 +389,7 @@ function pruneOwn(pid){
   return ch;
 }
 function touch(k, a){
-  if (k === 'picks' || k === 'av' || k === 'sugg' || k === 'remove') dirty[k][a] = true; else dirty[k] = true;
+  if (k === 'picks' || k === 'av' || k === 'sugg' || k === 'remove' || k === 'taskTicks' || k === 'memory') dirty[k][a] = true; else dirty[k] = true;
   save(); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 400);
 }
 async function flush(){
@@ -335,6 +400,10 @@ async function flush(){
       if (dirty.scores) { await http('PUT', S.key, 'scores', scoresOut()); dirty.scores = false; }
       if (dirty.budget) { await http('PUT', S.key, 'budget', budgetOut()); dirty.budget = false; }
       if (dirty.shop) { await http('PUT', S.key, 'shop', S.shop); dirty.shop = false; }
+      if (dirty.tasks) { await http('PUT', S.key, 'tasks', S.tasks); dirty.tasks = false; }
+      if (dirty.awards) { await http('PUT', S.key, 'awards', S.awards); dirty.awards = false; }
+      if (dirty.taskTicks.host) { await http('PUT', S.key, 'taskTicks/host', S.taskTicks.host || {}); delete dirty.taskTicks.host; }
+      for (const id of Object.keys(dirty.memory)) { await http('PUT', S.key, 'memories/' + id, S.memories[id] || null); delete dirty.memory[id]; }
       for (const pid of Object.keys(dirty.picks)) { await http('PUT', S.key, 'picks/' + pid, S.picks[pid] || {}); delete dirty.picks[pid]; }
       for (const pid of Object.keys(dirty.av)) { await http('PUT', S.key, 'avotes/' + pid, S.av[pid] || {}); delete dirty.av[pid]; }
       for (const id of Object.keys(dirty.sugg)) { await http('PUT', S.key, 'suggestions/' + id, S.suggs[id] || null); delete dirty.sugg[id]; }
@@ -342,6 +411,8 @@ async function flush(){
     } else {
       if (dirty.picks[S.pid]) { await http('PUT', S.key, 'picks/' + S.pid, S.picks[S.pid] || {}); delete dirty.picks[S.pid]; }
       if (dirty.av[S.pid]) { await http('PUT', S.key, 'avotes/' + S.pid, S.av[S.pid] || {}); delete dirty.av[S.pid]; }
+      if (dirty.taskTicks[S.pid]) { await http('PUT', S.key, 'taskTicks/' + S.pid, S.taskTicks[S.pid] || {}); delete dirty.taskTicks[S.pid]; }
+      for (const id of Object.keys(dirty.memory)) { await http('PUT', S.key, 'memories/' + id, S.memories[id] || null); delete dirty.memory[id]; }
       for (const id of Object.keys(dirty.sugg)) { await http('PUT', S.key, 'suggestions/' + id, S.suggs[id] || null); delete dirty.sugg[id]; }
       if (dirty.name) { await http('PUT', S.key, 'players/' + S.pid, {name: S.myName, t: S.joinT}); dirty.name = false; }
     }
@@ -349,7 +420,7 @@ async function flush(){
   } catch(e){ syncState = 'err'; }
   showStatus();
 }
-const snap = () => JSON.stringify([S.plan, S.players, S.picks, S.av, S.suggs, S.scores, S.budget, S.shop, S.locked, S.myName]);
+const snap = () => JSON.stringify([S.plan, S.players, S.picks, S.av, S.suggs, S.scores, S.budget, S.shop, S.tasks, S.taskTicks, S.awards, S.memories, S.locked, S.myName]);
 async function pull(){
   if (!S.role || !S.key || S.locked) return;
   const before = snap();
@@ -359,6 +430,14 @@ async function pull(){
       if (room) {
         S.players = room.players || {};
         const rp = room.picks || {}, ra = room.avotes || {}, rs = room.suggestions || {};
+        if (!dirty.tasks) S.tasks = arr(room.tasks);
+        if (!dirty.awards) S.awards = room.awards || S.awards || {};
+        const remoteTicks = room.taskTicks || {};
+        if (!dirty.taskTicks.host) S.taskTicks.host = remoteTicks.host || S.taskTicks.host || {};
+        Object.keys(S.players).forEach(pid => { if (!dirty.taskTicks[pid]) S.taskTicks[pid] = remoteTicks[pid] || {}; });
+        const remoteMemories = room.memories || {};
+        Object.keys(remoteMemories).forEach(id => { if (!dirty.memory[id]) S.memories[id] = remoteMemories[id]; });
+        Object.keys(S.memories || {}).forEach(id => { if (!remoteMemories[id] && !dirty.memory[id]) delete S.memories[id]; });
         Object.keys(S.players).forEach(pid => { if (!dirty.picks[pid]) S.picks[pid] = rp[pid] || {}; if (!dirty.av[pid]) S.av[pid] = ra[pid] || {}; });
         Object.keys(S.picks).forEach(pid => { if (pid !== 'host' && !S.players[pid]) delete S.picks[pid]; });
         Object.keys(S.av).forEach(pid => { if (pid !== 'host' && !S.players[pid]) delete S.av[pid]; });
@@ -376,6 +455,12 @@ async function pull(){
       if (!plan) { S.locked = true; showPw = false; ERR = ''; F = {}; }
       else {
         S.plan = planIn(plan);
+        const shared = await Promise.all([http('GET', S.key, 'tasks'), http('GET', S.key, 'taskTicks/' + S.pid), http('GET', S.key, 'awards'), http('GET', S.key, 'memories')]);
+        if (!dirty.tasks) S.tasks = arr(shared[0]);
+        if (!dirty.taskTicks[S.pid]) S.taskTicks[S.pid] = shared[1] || {};
+        if (!dirty.awards) S.awards = shared[2] || {};
+        if (!dirty.memory || !Object.keys(dirty.memory).length) S.memories = shared[3] || {};
+        else Object.keys(shared[3] || {}).forEach(id => { if (!dirty.memory[id]) S.memories[id] = shared[3][id]; });
         const me = await http('GET', S.key, 'players/' + S.pid);
         if (!me) { S = Object.assign(fresh(), {notice: 'You were removed from the party.'}); screen = 'start'; save(); render(); return; }
         if (!dirty.name) S.myName = me.name;
@@ -412,7 +497,7 @@ async function run(fn){
 }
 function begin(role, key, extra){
   S = Object.assign(fresh(), {role, key}, extra); dirty = newDirty();
-  pulledOnce = false; syncState = 'wait'; tab = role === 'host' ? 'home' : 'day0'; F = {}; screen = 'start'; save(); setTimeout(tick, 100);
+  pulledOnce = false; syncState = 'wait'; tab = 'home'; F = {}; screen = 'start'; save(); setTimeout(tick, 100);
 }
 async function doCreate(){
   const pw = F.pw1 || '';
@@ -430,7 +515,9 @@ async function doHostLogin(){
   const key = await hashPw(pw);
   if (!(await http('GET', key, 'meta'))) throw new UErr('No party found with that password.');
   const rp = await http('GET', key, 'plan');
-  begin('host', key, {pw, plan: rp ? planIn(rp) : defaultPlan()});
+  let savedGameKey = {};
+  try { savedGameKey = JSON.parse(localStorage.getItem('xmas-game-key-' + key) || '{}'); } catch(e) {}
+  begin('host', key, {pw, plan: rp ? planIn(rp) : defaultPlan(), gkey: savedGameKey});
   if (!rp) touch('plan');
 }
 async function doJoin(){
@@ -444,6 +531,8 @@ async function doJoin(){
 async function doName(){
   const name = (F.name || '').trim(); if (!name) throw new UErr('Enter your name.');
   const rp = await http('GET', tmpKey, 'plan'); if (!rp) throw new UErr('This party isn’t ready yet.');
+  const existing = await http('GET', tmpKey, 'players');
+  if (Object.keys(existing || {}).length >= EXPECT) throw new UErr('This party already has its two players. Ask the host if you think this is a mistake.');
   const pid = uid(), t = Date.now();
   await http('PUT', tmpKey, 'players/' + pid, {name, t});
   begin('player', tmpKey, {pid, myName: name, joinT: t, plan: planIn(rp)});
@@ -518,11 +607,12 @@ const sortedSched = d => (S.plan.days[d].schedule || []).slice().sort((a, b) => 
 function scheduleCard(d){
   const list = sortedSched(d);
   if (!isHost()) {
-    return `<div class="card"><h2>Schedule</h2>` + (list.length ? '<div class="tl">' + list.map(x => `<div class="tli"><div class="tlt">${esc(x.time || '·')}</div><div class="tld">${esc(x.text)}</div></div>`).join('') + '</div>' : '<div class="empty">No schedule yet.</div>') + `</div>`;
+    const visible = list.filter(x => !x.surprise || x.revealed);
+    return `<div class="card"><h2>Schedule</h2>` + (visible.length ? '<div class="tl">' + visible.map(x => `<div class="tli"><div class="tlt">${esc(x.time || '·')}</div><div class="tld">${esc(x.text)}${x.surprise ? ' <span class="tag ok">Surprise revealed</span>' : ''}</div></div>`).join('') + '</div>' : '<div class="empty">The host is still preparing the schedule.</div>') + `</div>`;
   }
   return `<div class="card"><h2>Schedule</h2>` +
-    (list.map(x => `<div class="sched"><input type="time" data-st="${d}:${x.id}" value="${esc(x.time || '')}" style="width:112px;flex:none"><input type="text" data-sx="${d}:${x.id}" value="${esc(x.text)}" maxlength="80" placeholder="What’s happening"><button class="ghost" data-delsched="${d}:${x.id}" aria-label="Remove">×</button></div>`).join('') || '<div class="empty">Nothing scheduled yet.</div>') +
-    `<div class="row" style="margin-top:12px"><input type="time" id="addst-${d}" style="width:112px;flex:none"><input type="text" id="addsx-${d}" placeholder="Add to schedule" maxlength="80"><button class="btn" data-addsched="${d}">Add</button></div></div>`;
+    (list.map(x => `<div class="sched"><input type="time" data-st="${d}:${x.id}" value="${esc(x.time || '')}" style="width:104px;flex:none"><input type="text" data-sx="${d}:${x.id}" value="${esc(x.text)}" maxlength="80" placeholder="What’s happening"><button class="chip ${x.surprise ? 'gold on' : ''}" data-togglesurprise="${d}:${x.id}" title="Mark as surprise">${x.surprise ? 'Hidden' : 'Normal'}</button><button class="ghost" data-delsched="${d}:${x.id}" aria-label="Remove">×</button></div>${x.surprise ? `<div class="hint">${x.revealed ? 'Revealed to players' : 'Hidden from players'} <button class="linkbtn" style="display:inline;width:auto;padding:4px" data-revealsurprise="${d}:${x.id}">${x.revealed ? 'Hide again' : 'Reveal now'}</button></div>` : ''}`).join('') || '<div class="empty">Nothing scheduled yet.</div>') +
+    `<div class="row" style="margin-top:12px"><input type="time" id="addst-${d}" style="width:104px;flex:none"><input type="text" id="addsx-${d}" placeholder="Add to schedule" maxlength="80"><button class="btn" data-addsched="${d}">Add</button></div><p class="hint">Use “Hidden” for a surprise event that Mum and Dad should not see until you reveal it.</p></div>`;
 }
 function playerDay(d){
   const day = S.plan.days[d];
@@ -530,7 +620,7 @@ function playerDay(d){
     const final = sl.options.find(o => o.id === sl.chosen);
     const mine = pickOf(S.pid, d, si);
     return `<div class="card"><h2>${esc(sl.name)}</h2>
-      ${final ? `<div class="final"><span class="lab">Final choice</span>${esc(final.text)}</div>` : `<p class="hint">Tap the one you want.</p>`}
+      ${final ? `<div class="final"><span class="lab">Final choice</span>${esc(final.text)}</div>${final.ing ? `<p class="hint"><strong>Ingredients:</strong> ${esc(final.ing)}</p>` : ''}${final.instructions ? `<p class="hint"><strong>How to make it:</strong> ${esc(final.instructions)}</p>` : ''}` : `<p class="hint">Tap the one you want.</p>`}
       ${sl.options.map(o => `<button class="opt ${mine === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${S.pid}">${esc(o.text)}</button>`).join('') || '<div class="empty">Nothing to pick yet.</div>'}</div>`;
   }).join('');
   const acts = `<div class="card"><h2>Activities</h2>${day.activities.length ? `<p class="hint">Tap the ones you’d like to do.</p>` + day.activities.map(a => `<button class="opt ${avOf(S.pid, a.id) ? 'on' : ''}" data-av="${a.id}:${S.pid}">${esc(a.text)}${a.confirmed ? ' · Confirmed' : ''}</button>`).join('') : '<div class="empty">Nothing planned yet.</div>'}</div>`;
@@ -547,7 +637,8 @@ function hostDay(d){
         ${vs.map(pid => `<button class="chip ${pickOf(pid, d, si) === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${pid}">${esc(nameOf(pid))}</button>`).join('')}
         <button class="chip gold ${sl.chosen === o.id ? 'on' : ''}" data-lock="${d}:${si}:${o.id}">${sl.chosen === o.id ? 'Locked in' : 'Lock in'}</button></div>
       <button class="linkbtn" style="padding:8px 0;text-align:left" data-exp="${o.id}">${EXP[o.id] ? 'Hide details' : 'Ingredients and cost'}${o.ing || o.cost ? ' ✓' : ''}</button>
-      ${EXP[o.id] ? `<input type="text" data-oi="${d}:${si}:${o.id}" value="${esc(o.ing || '')}" placeholder="Ingredients, comma separated" maxlength="240" style="margin:0 0 6px">
+      ${EXP[o.id] ? `<input type="text" data-oi="${d}:${si}:${o.id}" value="${esc(o.ing || '')}" placeholder="Ingredients and quantities, comma separated" maxlength="400" style="margin:0 0 6px">
+        <textarea data-oinstructions="${d}:${si}:${o.id}" rows="3" maxlength="700" placeholder="Cooking instructions (optional)">${esc(o.instructions || '')}</textarea>
         <input type="number" inputmode="decimal" step="0.5" data-oc="${d}:${si}:${o.id}" value="${o.cost || ''}" placeholder="Estimated cost for all 3 (£)">` : ''}</div>`; }).join('') || '<div class="empty">No options yet.</div>'}
     <div class="row" style="margin-top:12px"><input type="text" id="addopt-${d}-${si}" placeholder="Add an option"><button class="btn" data-addopt="${d}:${si}">Add</button></div></div>`).join('');
   const acts = `<div class="card"><h2>Activities</h2>
@@ -604,14 +695,53 @@ function hostHome(){
     `<div class="dayh2">Your own to-dos</div>` +
     S.todo.map(t => `<div class="row"><button class="chkb ${t.done ? 'done' : ''}" data-tododone="${t.id}"><span class="box ${t.done ? 'on' : ''}">${t.done ? '✓' : ''}</span><span class="tx">${esc(t.text)}</span></button><button class="ghost" data-tododel="${t.id}" aria-label="Remove">×</button></div>`).join('') +
     `<div class="row" style="margin-top:8px"><input type="text" id="todot" placeholder="Add a to-do" maxlength="80"><button class="btn" data-todoadd>Add</button></div>
-     <p class="hint" style="margin-top:8px">Only you see this list. It stays on this phone.</p></div>`;
+     <p class="hint" style="margin-top:8px">Only you see this personal list. It stays on this phone.</p></div>`;
+  h += `<div class="card"><h2>Shared preparation tasks</h2><p class="hint">Assign jobs to yourself, Mum or Dad. Players only see tasks assigned to them or everyone.</p>` +
+    ((S.tasks || []).map(t => {
+      const owners = ['host'].concat(pids());
+      const owner = t.assignee === 'all' ? 'Everyone' : t.assignee === 'host' ? 'You' : nameOf(t.assignee);
+      return `<div class="item"><div class="row"><div style="flex:1"><div class="title">${esc(t.text)}</div><div class="when">Assigned to ${esc(owner)}</div></div><button class="ghost" data-taskdel="${t.id}" aria-label="Remove task">×</button></div>
+      <div class="row wrapr">${owners.filter(pid => pid === 'host' || pid === t.assignee || t.assignee === 'all').map(pid => pid === 'host' ? `<button class="chip ${taskTick('host',t.id) ? 'on' : ''}" data-taskhosttick="${t.id}">You: ${taskTick('host',t.id) ? 'Done' : 'Mark done'}</button>` : `<span class="tag ${taskTick(pid,t.id) ? 'ok' : ''}">${esc(nameOf(pid))}: ${taskTick(pid,t.id) ? 'Done' : 'Open'}</span>`).join('')}</div></div>`;
+    }).join('') || '<div class="empty">No shared preparation tasks yet.</div>') +
+    `<div class="row" style="margin-top:10px"><input id="tasktext" type="text" maxlength="100" placeholder="Add a preparation task"><select id="taskowner" style="width:130px;flex:none"><option value="all">Everyone</option><option value="host">You</option>${pids().map(pid => `<option value="${pid}">${esc(nameOf(pid))}</option>`).join('')}</select><button class="btn" data-taskadd>Add</button></div></div>`;
+  return h;
+}
+
+function playerHome(){
+  const mealsTotal = S.plan.days.reduce((n,d)=>n+d.meals.length,0);
+  let mealsVoted = 0, activityTotal = 0, activityVoted = 0;
+  S.plan.days.forEach((day,d)=> {
+    day.meals.forEach((m,si)=>{if(pickOf(S.pid,d,si))mealsVoted++;});
+    day.activities.forEach(a=>{activityTotal++;if(avOf(S.pid,a.id))activityVoted++;});
+  });
+  const upcoming = S.plan.days.flatMap((day,d)=>(day.schedule||[]).filter(x=>!x.surprise||x.revealed).map(x=>({day:d,...x})))
+    .sort((a,b)=>(a.day-b.day)||String(a.time||'99:99').localeCompare(String(b.time||'99:99')))[0];
+  let h = `<div class="card"><p class="game-eyebrow">YOUR FAMILY GET-TOGETHER</p><h2>Three days together</h2><div class="final">${esc(countText() || 'The plans are taking shape')}</div>
+    <p class="hint">${mealsVoted} of ${mealsTotal} meal votes submitted · ${activityVoted} of ${activityTotal} activity votes submitted</p>
+    <div class="prog"><i style="width:${Math.round((mealsVoted+activityVoted)/Math.max(1,mealsTotal+activityTotal)*100)}%"></i></div></div>`;
+  h += `<div class="card"><h2>Coming up</h2>${upcoming ? `<div class="final"><span class="lab">Day ${upcoming.day+1}${upcoming.time ? ' · '+esc(upcoming.time) : ''}</span>${esc(upcoming.text)}</div>` : '<div class="empty">The host is still adding events to the schedule.</div>'}</div>`;
+  S.plan.days.forEach((day,d)=>{
+    const chosen = day.meals.map(m=>{const o=m.options.find(x=>x.id===m.chosen);return `<div class="srow"><span>${esc(m.name)}</span><b>${o?esc(o.text):'Vote needed'}</b></div>`;}).join('');
+    const activities = day.activities.map(a=>`<div class="row" style="justify-content:space-between;padding:5px 0"><span>${esc(a.text)}</span><span class="tag ${a.confirmed?'ok':''}">${a.confirmed?'Confirmed':avOf(S.pid,a.id)?'You voted':'Vote'}</span></div>`).join('');
+    h += `<div class="dayh">Day ${d+1} · ${esc(THEMES[d]||'')}</div><div class="card"><h2>Day ${d+1} at a glance</h2>${chosen}<div class="dayh2">Activities</div>${activities || '<div class="empty">No activities yet.</div>'}</div>`;
+  });
+  const mine = tasksFor(S.pid), open = mine.filter(t=>!taskTick(S.pid,t.id));
+  h += `<div class="card"><h2>Your preparation tasks</h2>${open.length ? `<p class="hint">${open.length} task${open.length===1?'':'s'} still to tick off.</p>`+open.slice(0,3).map(t=>`<div class="item title">${esc(t.text)}</div>`).join('') : '<div class="empty">No outstanding tasks assigned to you.</div>'}<button class="linkbtn" data-tab="tasks">View your tasks</button></div>
+    <div class="card"><h2>Ready for a game?</h2><p class="hint">Join the family arcade when the host starts a round.</p><button class="btn gold big" data-tab="games">Open Games</button></div>`;
+  const awards = [0,1,2].flatMap(d=>dayAwards(d).map(a=>({a,d})));
+  if(awards.length)h+=`<div class="card"><h2>Family awards</h2>${awards.slice(-3).map(x=>`<div class="item"><div class="title">${esc(x.a.title)}</div><div class="when">Day ${x.d+1} · ${esc(nameOf(x.a.pid))}</div></div>`).join('')}</div>`;
   return h;
 }
 function shopView(){
   const sh = shopItems(), est = estimate(), ticked = sh.filter(i => S.shop[i.k]).length;
+  const groups = ['Fruit & vegetables','Dairy, eggs & alternatives','Bakery','Tinned & dried','Frozen','Other'];
+  const list = groups.map(cat => {
+    const items = sh.filter(i => i.category === cat);
+    return items.length ? `<div class="dayh2">${cat}</div>` + items.map(i => `<button class="chkb ${S.shop[i.k] ? 'done' : ''}" data-shopck="${i.k}"><span class="box ${S.shop[i.k] ? 'on' : ''}">${S.shop[i.k] ? '✓' : ''}</span><span class="tx">${esc(i.name)}<small>${esc(i.uses.join(', '))}</small></span></button>`).join('') : '';
+  }).join('');
   return `<div class="card"><h2>Shopping list</h2>
-    <p class="hint">Built from the meals you’ve locked in (${est.locked} of ${est.total}). Estimated cost for all three: ${money(est.est)}.</p>
-    ${sh.length ? `<div class="prog"><i style="width:${Math.round(ticked / sh.length * 100)}%"></i></div>` + sh.map(i => `<button class="chkb ${S.shop[i.k] ? 'done' : ''}" data-shopck="${i.k}"><span class="box ${S.shop[i.k] ? 'on' : ''}">${S.shop[i.k] ? '✓' : ''}</span><span class="tx">${esc(i.name)}<small>${esc(i.uses.join(', '))}</small></span></button>`).join('') + `<button class="linkbtn" data-shopclear>Clear all ticks</button>` : '<div class="empty">Lock in some meals and add their ingredients to build the list.</div>'}</div>`;
+    <p class="hint">Built from the meals you’ve locked in (${est.locked} of ${est.total}). Estimated cost for all three: ${money(est.est)}. Tick items you already own or have bought.</p>
+    ${sh.length ? `<div class="prog"><i style="width:${Math.round(ticked / sh.length * 100)}%"></i></div><p class="game-small">${ticked} of ${sh.length} items sorted</p>${list}<button class="linkbtn" data-shopclear>Clear all ticks</button>` : '<div class="empty">Lock in some meals and add their ingredients to build the list.</div>'}</div>`;
 }
 function budgetView(){
   const est = estimate(), sp = spent(), tot = Number(S.budget.total) || 0, left = tot - sp, forecast = tot - Math.max(est.est, sp);
@@ -622,7 +752,8 @@ function budgetView(){
     <div class="srow"><span>Estimated meals<br><span class="when">${est.locked} of ${est.total} locked, all three people</span></span><b>${money(est.est)}</b></div>
     <div class="srow"><span>Spent so far</span><b>${money(sp)}</b></div>
     <div class="srow"><span>Remaining</span><b class="${tot && left < 0 ? 'bad' : 'good'}">${money(left)}</b></div>
-    <div class="srow"><span>Left if you spend the estimate</span><b class="${tot && forecast < 0 ? 'bad' : 'good'}">${money(forecast)}</b></div></div></div>
+    <div class="srow"><span>Left if you spend the estimate</span><b class="${tot && forecast < 0 ? 'bad' : 'good'}">${money(forecast)}</b></div>
+    <div class="dayh2">Estimated meals by day</div>${S.plan.days.map((day,d) => `<div class="srow"><span>Day ${d+1}</span><b>${money(day.meals.reduce((sum,m)=>{const o=m.options.find(x=>x.id===m.chosen);return sum+(o?Number(o.cost)||0:0);},0))}</b></div>`).join('')}</div></div>
     <div class="card"><h2>Spending</h2>
     ${S.budget.items.map(x => `<div class="item row"><div class="title" style="flex:1">${esc(x.text)}</div><b>${money(x.amount)}</b><button class="ghost" data-delspend="${x.id}" aria-label="Remove">×</button></div>`).join('') || '<div class="empty">Nothing spent yet.</div>'}
     <div class="row" style="margin-top:12px"><input type="text" id="spt" placeholder="What for" maxlength="60"><input type="number" inputmode="decimal" step="0.01" id="spa" placeholder="£" style="width:96px;flex:none"><button class="btn" data-addspend>Add</button></div></div>`;
@@ -640,9 +771,11 @@ function scoresView(){
         <input type="number" inputmode="numeric" data-score="${a.id}:${p}" value="${scoreOf(a.id, p)}" placeholder="0">
         <button data-step="${a.id}:${p}:1" aria-label="Plus one">+</button></div></div>`).join('')}</div></div>`).join('') || '<div class="empty">No activities for this day.</div>') + `</div>`;
   });
-  const top = t[order[0]], leaders = order.filter(p => t[p] === top);
-  if (S.winnerShown) h += `<div class="card winner"><h2>${leaders.length > 1 ? 'It’s a tie' : 'Winner'}</h2><div class="big2">${leaders.map(p => esc(nameOf(p))).join(' & ')}</div><p style="margin:6px 0 0">${top} points</p></div><button class="btn quiet big" data-hidewinner>Hide winner</button>`;
-  else h += `<button class="btn gold big" data-showwinner>Reveal the winner</button>`;
+  if (order.length) {
+    const top = t[order[0]], leaders = order.filter(p => t[p] === top);
+    if (S.winnerShown) h += `<div class="card winner"><h2>${leaders.length > 1 ? 'It’s a tie' : 'Winner'}</h2><div class="big2">${leaders.map(p => esc(nameOf(p))).join(' & ')}</div><p style="margin:6px 0 0">${top} points</p></div><button class="btn quiet big" data-hidewinner>Hide winner</button>`;
+    else h += `<button class="btn gold big" data-showwinner>Reveal the winner</button>`;
+  } else h += `<div class="card"><div class="empty">Mum and Dad need to join before the competition can begin.</div></div>`;
   return h;
 }
 function suggestView(){
@@ -659,6 +792,51 @@ function suggestView(){
     <button class="btn big" data-sendsug>Send suggestion</button></div>
     <div class="card"><h2>Your suggestions</h2>${mine.map(s => `<div class="item row"><div class="title" style="flex:1">${esc(s.text)}<div class="when">Day ${(s.day || 0) + 1} ${s.kind === 'meal' ? esc((S.plan.days[s.day || 0].meals[s.slot || 0] || {}).name || '').toLowerCase() : 'activity'}</div></div><span class="tag ${(st[s.status] || st.new)[1]}">${(st[s.status] || st.new)[0]}</span></div>`).join('') || '<div class="empty">Nothing suggested yet.</div>'}</div>`;
 }
+
+function tasksView(){
+  const visible = isHost() ? (S.tasks || []) : tasksFor(S.pid);
+  const ownerLabel = id => id === 'all' ? 'Everyone' : id === 'host' ? 'You' : nameOf(id);
+  if (isHost()) return `<div class="card"><h2>Preparation tasks</h2><p class="hint">Your personal checklist is on the Home screen. These tasks are shared with Mum and Dad.</p>
+    ${visible.map(t => `<div class="item"><div class="row"><div style="flex:1"><div class="title">${esc(t.text)}</div><div class="when">Assigned to ${esc(ownerLabel(t.assignee))}</div></div><button class="ghost" data-taskdel="${t.id}" aria-label="Remove task">×</button></div>
+    <div class="row wrapr">${(t.assignee === 'all' ? ['host'].concat(pids()) : [t.assignee]).map(pid => pid === 'host' ? `<button class="chip ${taskTick('host',t.id) ? 'on' : ''}" data-taskhosttick="${t.id}">You: ${taskTick('host',t.id) ? 'Done' : 'Mark done'}</button>` : `<span class="tag ${taskTick(pid,t.id) ? 'ok' : ''}">${esc(ownerLabel(pid))}: ${taskTick(pid,t.id) ? 'Done' : 'Not done'}</span>`).join('')}</div></div>`).join('') || '<div class="empty">No shared tasks yet. Add them from the Home screen.</div>'}
+    <p class="hint">Only the assigned person can tick off their task.</p></div>`;
+  return `<div class="card"><h2>Your tasks</h2><p class="hint">A short list of things to help the three days run smoothly.</p>
+    ${visible.map(t => `<button class="chkb ${taskTick(S.pid,t.id) ? 'done' : ''}" data-tasktick="${t.id}"><span class="box ${taskTick(S.pid,t.id) ? 'on' : ''}">${taskTick(S.pid,t.id) ? '✓' : ''}</span><span class="tx">${esc(t.text)}<small>Assigned to ${esc(ownerLabel(t.assignee))}</small></span></button>`).join('') || '<div class="empty">No tasks assigned to you at the moment.</div>'}</div>`;
+}
+
+function momentsView(){
+  const list = memoryList();
+  const awardRows = [0,1,2].flatMap(d => dayAwards(d).map(a => ({...a, day:d})));
+  const awardUI = `<div class="card"><h2>Daily awards</h2><p class="hint">${isHost() ? 'Give each day a little finale. Awards are visible to everyone.' : 'A few special family awards from the three days.'}</p>
+    ${awardRows.map(a => `<div class="item"><div class="title">${esc(a.title)}</div><div class="when">Day ${a.day+1} · ${esc(nameOf(a.pid))}${a.note ? ' · '+esc(a.note) : ''}</div>${isHost() ? `<button class="linkbtn" style="text-align:left;padding-left:0" data-awarddel="${a.day}:${a.id}">Remove award</button>` : ''}</div>`).join('') || '<div class="empty">No awards have been given yet.</div>'}
+    ${isHost() ? `<div class="row" style="margin-top:10px"><select id="awardday" style="width:95px;flex:none"><option value="0">Day 1</option><option value="1">Day 2</option><option value="2">Day 3</option></select>
+    <input id="awardtitle" type="text" maxlength="50" placeholder="Award name"></div>
+    <div class="row" style="margin-top:8px"><select id="awardpid"><option value="">Choose winner</option>${pids().map(pid => `<option value="${pid}">${esc(nameOf(pid))}</option>`).join('')}</select><button class="btn" data-awardadd>Add</button></div>
+    <input id="awardnote" type="text" maxlength="90" placeholder="Optional reason" style="margin-top:8px">` : ''}</div>`;
+  return `${awardUI}<div class="card"><h2>Family memory book</h2><p class="hint">Save a favourite moment from the three days. Photos are compressed before sharing.</p>
+    <textarea id="memorytext" rows="3" maxlength="240" placeholder="What do you want to remember?"></textarea>
+    <div style="margin-top:8px"><label class="hint" for="memoryphoto">Add a photo (optional)</label><input id="memoryphoto" type="file" accept="image/*" style="padding:8px"></div>
+    <div class="row" style="margin-top:8px"><select id="memoryday" style="width:110px;flex:none"><option value="0">Day 1</option><option value="1">Day 2</option><option value="2">Day 3</option></select><button class="btn gold" data-memoryadd>Save moment</button></div>
+    <p class="hint" id="memoryhint">Shared moments are visible to the family on each device.</p></div>
+    <div class="card"><h2>Memories</h2>${list.map(m => `<div class="item">${safeMemoryPhoto(m.photo) ? `<img src="${safeMemoryPhoto(m.photo)}" alt="Family memory" loading="lazy" style="display:block;width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-bottom:10px">` : ''}
+      <div class="title">${esc(m.text || 'A family moment')}</div><div class="when">Day ${(m.day || 0)+1} · ${esc(m.name || 'Family')} · ${new Date(m.createdAt || Date.now()).toLocaleDateString('en-GB')}</div>
+      ${isHost() ? `<button class="linkbtn" style="text-align:left;padding-left:0" data-memorydel="${m.id}">Remove memory</button>` : ''}</div>`).join('') || '<div class="empty">Your family scrapbook is waiting for its first memory.</div>'}</div>`;
+}
+async function compressMemoryImage(file){
+  if (!file || !file.type.startsWith('image/')) return '';
+  if (file.size > 12 * 1024 * 1024) throw new Error('Choose a photo under 12 MB.');
+  const data = await new Promise((resolve,reject) => {
+    const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file);
+  });
+  const img = await new Promise((resolve,reject) => {
+    const image = new Image(); image.onload = () => resolve(image); image.onerror = reject; image.src = data;
+  });
+  const scale = Math.min(1, 900 / Math.max(img.width,img.height));
+  const canvas = document.createElement('canvas'); canvas.width = Math.round(img.width*scale); canvas.height = Math.round(img.height*scale);
+  const ctx = canvas.getContext('2d'); ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/jpeg',0.62);
+}
+
 function settingsView(){
   if (!isHost()) {
     return `<div class="card"><h2>Your name</h2><input type="text" data-myname maxlength="24" value="${esc(S.myName)}" placeholder="Name"></div>
@@ -686,6 +864,8 @@ const TAB_ICONS = {
   scores: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
   suggest: '<path d="M4 5h16v11H9l-5 4z"/>',
   games: '<rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/>',
+  tasks: '<path d="M5 5h14v15H5zM8 9h8M8 13h8M8 17h5"/><path d="M8 3h8"/>',
+  moments: '<path d="M4 6h16v14H4zM4 10h16M8 3v6M16 3v6"/><path d="M8 14h3M8 17h7"/>',
   settings: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
 };
 const tabIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[k.startsWith('day') ? 'day' : k] || ''}</svg>`;
@@ -702,19 +882,21 @@ function render(){
   pill.textContent = isHost() ? 'Hosting' : 'Playing as ' + (S.myName || 'you');
   cnt.textContent = countText();
   const items = [];
-  if (isHost()) items.push(['home', 'Home']);
+  items.push(['home', 'Home']);
   S.plan.days.forEach((_, i) => items.push(['day' + i, 'Day ' + (i + 1)]));
   if (isHost()) items.push(['shop', 'Shop'], ['budget', 'Budget'], ['scores', 'Scores']); else items.push(['suggest', 'Suggest']);
-  items.push(['games', 'Games'], ['settings', 'Settings']);
-  if (!items.some(x => x[0] === tab)) tab = isHost() ? 'home' : 'day0';
+  items.push(['tasks', 'Tasks'], ['games', 'Games'], ['moments', 'Moments'], ['settings', 'Settings']);
+  if (!items.some(x => x[0] === tab)) tab = 'home';
   nav.innerHTML = items.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}" aria-label="${l}">${tabIcon(k)}<span>${l}</span></button>`).join('');
   if (pendingLeave) v.innerHTML = confirmLeaveView();
-  else if (tab === 'home') v.innerHTML = hostHome();
+  else if (tab === 'home') v.innerHTML = isHost() ? hostHome() : playerHome();
   else if (tab === 'shop') v.innerHTML = shopView();
   else if (tab === 'budget') v.innerHTML = budgetView();
   else if (tab === 'scores') v.innerHTML = scoresView();
   else if (tab === 'suggest') v.innerHTML = suggestView();
   else if (tab === 'games') v.innerHTML = gamesView();
+  else if (tab === 'tasks') v.innerHTML = tasksView();
+  else if (tab === 'moments') v.innerHTML = momentsView();
   else if (tab === 'settings') v.innerHTML = settingsView();
   else { const d = +tab.slice(3); v.innerHTML = isHost() ? hostDay(d) : playerDay(d); }
   foot.textContent = isHost() ? 'Players never see scores or your checklist.' : '';
@@ -731,7 +913,7 @@ document.addEventListener('click', e => {
   if (ds.dojoin != null) { run(doJoin); return; }
   if (ds.doname != null) { run(doName); return; }
   if (ds.chpw != null) { run(doChangePw); return; }
-  if (ds.tab) { tab = ds.tab; confirmKey = ''; ERR = ''; render(); const vw = document.getElementById('view'); vw.classList.remove('enter'); void vw.offsetWidth; vw.classList.add('enter'); document.getElementById('scroll').scrollTop = 0; return; }
+  if (ds.tab) { tab = ds.tab; confirmKey = ''; ERR = ''; render(); const vw = document.getElementById('view'); vw.classList.remove('enter'); void vw.offsetWidth; vw.classList.add('enter'); document.getElementById('scroll').scrollTop = 0; if (tab === 'games') setTimeout(gTick, 0); return; }
   if (ds.leave != null) { pendingLeave = true; render(); return; }
   if (ds.cancelleave != null) { pendingLeave = false; render(); return; }
   if (ds.confirmleave != null) { pendingLeave = false; S = fresh(); dirty = newDirty(); screen = 'start'; F = {}; save(); render(); return; }
@@ -762,7 +944,7 @@ document.addEventListener('click', e => {
   } else if (ds.addopt) {
     const [d, si] = ds.addopt.split(':'); const el = document.getElementById(`addopt-${d}-${si}`);
     const text = el.value.trim(); if (!text) return;
-    S.plan.days[+d].meals[+si].options.push({id: uid(), text, ing: '', cost: 0}); touch('plan');
+    S.plan.days[+d].meals[+si].options.push({id: uid(), text, ing: '', instructions: '', cost: 0}); touch('plan');
   } else if (ds.addact != null) {
     const el = document.getElementById('addact-' + ds.addact); const text = el.value.trim(); if (!text) return;
     S.plan.days[+ds.addact].activities.push({id: uid(), text, cat: document.getElementById('addcat-' + ds.addact).value || 'Other', confirmed: false}); touch('plan');
@@ -818,12 +1000,53 @@ document.addEventListener('click', e => {
   } else if (ds.sugadd) {
     const s = S.suggs[ds.sugadd]; if (!s) return;
     const day = S.plan.days[s.day || 0];
-    if (s.kind === 'meal') day.meals[s.slot || 0].options.push({id: uid(), text: s.text, ing: '', cost: 0});
+    if (s.kind === 'meal') day.meals[s.slot || 0].options.push({id: uid(), text: s.text, ing: '', instructions: '', cost: 0});
     else day.activities.push({id: uid(), text: s.text, cat: 'Other', confirmed: false});
     s.status = 'added'; touch('plan'); touch('sugg', s.id);
   } else if (ds.sugno) {
     const s = S.suggs[ds.sugno]; if (!s) return;
     s.status = 'declined'; touch('sugg', s.id);
+  } else if (ds.taskadd != null) {
+    const text = document.getElementById('tasktext').value.trim(); if (!text) return;
+    const assignee = document.getElementById('taskowner').value || 'all';
+    S.tasks.push({id:uid(),text,assignee,createdAt:Date.now()}); touch('tasks');
+  } else if (ds.taskdel) {
+    S.tasks = S.tasks.filter(t => t.id !== ds.taskdel); touch('tasks');
+  } else if (ds.tasktick) {
+    S.taskTicks[S.pid] = S.taskTicks[S.pid] || {};
+    S.taskTicks[S.pid][ds.tasktick] = !S.taskTicks[S.pid][ds.tasktick]; touch('taskTicks',S.pid);
+  } else if (ds.taskhosttick) {
+    S.taskTicks.host = S.taskTicks.host || {};
+    S.taskTicks.host[ds.taskhosttick] = !S.taskTicks.host[ds.taskhosttick]; touch('taskTicks','host');
+  } else if (ds.awardadd != null) {
+    const day = Number(document.getElementById('awardday').value), title = document.getElementById('awardtitle').value.trim(), pid = document.getElementById('awardpid').value, note = document.getElementById('awardnote').value.trim();
+    if (!title || !pid) return;
+    S.awards[day] = Array.isArray(S.awards[day]) ? S.awards[day] : [];
+    S.awards[day].push({id:uid(),title,pid,note,createdAt:Date.now()}); touch('awards');
+  } else if (ds.awarddel) {
+    const [day,id] = ds.awarddel.split(':'); S.awards[day] = dayAwards(Number(day)).filter(a => a.id !== id); touch('awards');
+  } else if (ds.memoryadd != null) {
+    (async () => {
+      const text = document.getElementById('memorytext').value.trim(), file = document.getElementById('memoryphoto').files[0], day = Number(document.getElementById('memoryday').value);
+      if (!text && !file) return;
+      const hint = document.getElementById('memoryhint'); if (hint) hint.textContent = 'Saving memory…';
+      try {
+        const photo = file ? await compressMemoryImage(file) : '';
+        const id = uid(), memory = {id,text,photo,day,name:isHost() ? 'You' : S.myName,createdAt:Date.now()};
+        S.memories[id] = memory; touch('memory',id);
+        await flush();
+        render();
+      } catch(err) { const hint2 = document.getElementById('memoryhint'); if (hint2) hint2.textContent = err.message || 'Could not save that photo.'; }
+    })();
+    return;
+  } else if (ds.memorydel) {
+    delete S.memories[ds.memorydel]; touch('memory',ds.memorydel);
+  } else if (ds.togglesurprise) {
+    const [d,id] = ds.togglesurprise.split(':'); const x = (S.plan.days[+d].schedule || []).find(y => y.id === id);
+    if (x) { x.surprise = !x.surprise; if (!x.surprise) x.revealed = true; else x.revealed = false; touch('plan'); }
+  } else if (ds.revealsurprise) {
+    const [d,id] = ds.revealsurprise.split(':'); const x = (S.plan.days[+d].schedule || []).find(y => y.id === id);
+    if (x) { x.revealed = !x.revealed; touch('plan'); }
   } else return;
   save(); render();
 });
@@ -833,10 +1056,11 @@ document.addEventListener('input', e => {
   else if (D.myname != null) { S.myName = t.value; touch('name'); }
   else if (D.start != null) { S.plan.start = t.value; touch('plan'); }
   else if (D.btotal != null) { S.budget.total = t.value; touch('budget'); }
-  else if (D.oi !== undefined || D.oc !== undefined) {
-    const [d, si, id] = (D.oi !== undefined ? D.oi : D.oc).split(':');
+  else if (D.oi !== undefined || D.oc !== undefined || D.oinstructions !== undefined) {
+    const key = D.oi !== undefined ? D.oi : D.oc !== undefined ? D.oc : D.oinstructions;
+    const [d, si, id] = key.split(':');
     const o = S.plan.days[+d].meals[+si].options.find(x => x.id === id);
-    if (o) { if (D.oi !== undefined) o.ing = t.value; else o.cost = Number(t.value) || 0; touch('plan'); }
+    if (o) { if (D.oi !== undefined) o.ing = t.value; else if (D.oc !== undefined) o.cost = Number(t.value) || 0; else o.instructions = t.value; touch('plan'); }
   }
   else if (D.st || D.sx) {
     const [d, id] = (D.st || D.sx).split(':'); const x = (S.plan.days[+d].schedule || []).find(y => y.id === id);
@@ -915,122 +1139,397 @@ if (S.role && !S.plan) S = fresh();
 render();
 tick();
 
-/* ================= GAMES CENTRE (Family Quiz) ================= */
-const GBANK = `General knowledge|How many sides does a hexagon have?|6
-General knowledge|What is the largest planet in our solar system?|Jupiter|Mars,Jupiter,Saturn,Venus
-General knowledge|How many days are in a leap year?|366
-Geography|What is the capital of France?|Paris|Paris,Lyon,Nice,Lille
-Geography|Which is the longest river in the UK?|Severn|Thames,Severn,Trent,Tyne
-Geography|Which continent is Egypt in?|Africa
-Science|What gas do plants take in from the air?|Carbon dioxide|Oxygen,Carbon dioxide,Nitrogen,Helium
-Science|How many legs does a spider have?|8
-Science|What is H2O more commonly called?|Water
-History|In which century did the Great Fire of London happen?|17th|15th,16th,17th,18th
-History|Which ancient people built the pyramids at Giza?|Egyptians
-Christmas|Which reindeer has a famously red nose?|Rudolph
-Christmas|On what date is Christmas Day?|25 December
-Christmas|What do people traditionally kiss under at Christmas?|Mistletoe|Holly,Ivy,Mistletoe,Tinsel
-Food|Which country is pizza originally from?|Italy|Italy,France,Spain,Greece
-Food|Paneer is a type of what?|Cheese|Bread,Cheese,Rice,Lentil
-Food|What is the main ingredient in hummus?|Chickpeas|Chickpeas,Potato,Rice,Beans
-Sport|How many players are in a football team on the pitch?|11
-Sport|In which sport do you score a try?|Rugby|Rugby,Tennis,Golf,Cricket
-Film and TV|Which film features a toy cowboy called Woody?|Toy Story
-Film and TV|What colour is Shrek?|Green|Green,Blue,Red,Yellow`.split('\n').map((l, i) => { const [c, q, a, o] = l.split('|'); return {id: 'b' + i, c, q, a, o: o ? o.split(',') : null}; });
+/* ================= GAMES CENTRE ================= */
 const GCATS = ['General knowledge','Geography','Science','History','Christmas','Food','Sport','Film and TV','Family trivia'];
-const GGAMES = [['Family Quiz','Multiple choice and typed answers.','2 players · 10 min · Easy',true],['Word Scramble','Unscramble the word first.','2 players · 10 min · Medium',false],['Charades','Act it out. You judge.','2 players · 15 min · Easy',false],['Treasure Hunt','Follow your clues around the house.','2 players · 20 min · Medium',false],['Higher or Lower','Guess which number is bigger.','2 players · 5 min · Easy',false],['Pictionary','Draw on paper, guess aloud.','2 players · 15 min · Easy',false]];
-let G = {view: '', sess: null, ans: {}, mine: {}, cfg: {cats: ['General knowledge','Christmas','Food'], n: 6}, err: '', busy: false};
-const gNorm = x => String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
-async function gDo(fn){ G.busy = true; G.err = ''; render(); try { await fn(); } catch(e){ G.err = 'Could not reach the server. Try again.'; } G.busy = false; render(); }
-async function gTick(){
-  if (!S.role || !S.key || S.locked || tab !== 'games') return;
-  try {
-    const before = JSON.stringify([G.sess, G.ans, G.mine]);
-    G.sess = await http('GET', S.key, 'games/quiz');
-    if (isHost()) G.ans = (await http('GET', S.key, 'games/quizans')) || {}; else G.mine = (await http('GET', S.key, 'games/quizans/' + S.pid)) || {};
-    if (JSON.stringify([G.sess, G.ans, G.mine]) !== before && !(document.activeElement && document.activeElement.tagName === 'INPUT')) render();
-  } catch(e){}
-}
-setInterval(gTick, 3000);
-const gQs = () => arr((G.sess || {}).qs);
-function gTiles(){
-  return `<div class="card"><h2>Games</h2><p class="hint">Played together on your phones. Mum and Dad play; the host runs the game.</p>` +
-    GGAMES.map(([n, d, m, on]) => `<div class="item"><div class="title">${n}</div><div class="hint" style="margin:2px 0">${d}</div><div class="when">${m}</div>` +
-      (on ? `<button class="btn big" data-gopen="quiz">${G.sess ? (isHost() ? 'Open' : 'Join') : (isHost() ? 'Set up' : 'Open')}</button>` : `<button class="btn big" disabled>Coming soon</button>`) + `</div>`).join('') + `</div>`;
-}
-function gHostSetup(){
-  const mine = (S.gcustom || []).length;
-  return `<div class="card"><h2>Quiz setup</h2><p class="hint">Choose categories and how many questions.</p>
-    <div class="row wrapr">${GCATS.map(c => `<button class="chip ${G.cfg.cats.includes(c) ? 'on' : ''}" data-gcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    <div class="score" style="margin-top:12px"><label>Questions</label><div class="stepper"><button data-gn="-1" aria-label="Fewer">−</button><input type="number" value="${G.cfg.n}" readonly><button data-gn="1" aria-label="More">+</button></div></div>
-    ${G.err ? `<p class="err">${esc(G.err)}</p>` : ''}<button class="btn gold big" data-gnew ${G.busy ? 'disabled' : ''}>Create quiz</button></div>
-    <div class="card"><h2>Your own questions</h2><p class="hint">Added to “Family trivia”. Add options separated by commas for multiple choice, or leave blank for a typed answer. ${mine} saved.</p>
-    <input type="text" id="gq" placeholder="Question" maxlength="120" style="margin:6px 0"><input type="text" id="ga" placeholder="Correct answer" maxlength="60" style="margin:6px 0"><input type="text" id="go" placeholder="Options, e.g. Red, Blue, Green (optional)" maxlength="120" style="margin:6px 0">
-    <button class="btn big" data-gaddq>Save question</button></div>`;
-}
-function gQuiz(){
-  const ss = G.sess, h = isHost(), back = `<button class="linkbtn" data-gopen="">Back to games</button>`;
-  if (!ss) return h ? gHostSetup() + back : `<div class="card"><h2>Family Quiz</h2><div class="empty">Waiting for the host to create a quiz.</div></div>` + back;
-  const qs = gQs(), i = +ss.idx || 0, q = qs[i], ps = pids(), res = ss.res || {};
-  const ctl = (label, d) => `<button class="btn gold big" ${d} ${G.busy ? 'disabled' : ''}>${label}</button>`;
-  const score = `<div class="card board"><h2>Scores</h2>${ps.map(p => `<div class="p"><div class="name">${esc(nameOf(p))}</div><div class="pts">${res[p] || 0}</div></div>`).join('')}</div>`;
-  let body = '';
-  if (ss.state === 'lobby') {
-    body = `<div class="card"><h2>Lobby</h2><p class="hint">${qs.length} questions ready.</p>${ps.map(p => `<div class="item title">${esc(nameOf(p))} is in</div>`).join('') || '<div class="empty">Nobody has joined the party yet.</div>'}${h ? ctl('Start quiz', 'data-gstart') : '<div class="empty">Waiting for the host to start.</div>'}</div>`;
-  } else if (ss.state === 'q' && q) {
-    const done = h ? ps.map(p => `<div class="item"><span class="title">${esc(nameOf(p))}</span> <span class="when">${(G.ans[p] || {})[q.id] != null ? 'answered' : 'thinking'}</span></div>`).join('') : '';
-    const my = G.mine[q.id];
-    const input = h ? '' : (my != null ? `<div class="final">Answer locked in: ${esc(my)}</div>` :
-      (q.o ? arr(q.o).map(o => `<button class="opt" data-gsub="${esc(o)}">${esc(o)}</button>`).join('') : `<input type="text" id="gtxt" maxlength="60" placeholder="Your answer"><button class="btn big" data-gsubtxt>Lock in</button>`));
-    body = `<div class="card"><div class="when">Question ${i + 1} of ${qs.length}</div><h2 style="font-size:1.3rem">${esc(q.q)}</h2>${input}${done}${h ? ctl('Reveal answer', 'data-greveal') : ''}</div>`;
-  } else if (ss.state === 'rev' && q) {
-    const r = (ss.rv || {})[q.id] || {}, pr = r.p || {};
-    body = `<div class="card"><div class="when">Question ${i + 1} of ${qs.length}</div><h2 style="font-size:1.3rem">${esc(q.q)}</h2><div class="final">Answer: ${esc(r.a || '')}</div>` +
-      ps.map(p => `<div class="item"><span class="title">${esc(nameOf(p))}</span>: ${esc((pr[p] || {}).a || 'no answer')} ${(pr[p] || {}).ok ? '✓' : '✗'}</div>`).join('') +
-      (h ? ctl(i + 1 < qs.length ? 'Next question' : 'Show results', 'data-gnext') : '') + `</div>`;
-  } else {
-    const order = ps.slice().sort((a, b) => (res[b] || 0) - (res[a] || 0)), top = res[order[0]] || 0, tie = order.filter(p => (res[p] || 0) === top).length > 1;
-    body = `<div class="card winner"><h2>${tie ? 'It’s a tie' : 'Quiz champion'}</h2>${tie ? '' : `<div style="font:800 1.8rem var(--display)">${esc(nameOf(order[0] || ''))}</div>`}</div>` + (h ? ctl('Finish quiz', 'data-gend') : '');
-  }
-  return `<div class="dayh">Family Quiz</div>` + body + (ss.state !== 'lobby' ? score : '') + (G.err ? `<p class="err">${esc(G.err)}</p>` : '') + back;
-}
-function gamesView(){ if (G.view === 'quiz') return gQuiz(); return gTiles(); }
+const GBANK = [
+  ['General knowledge','How many sides does a hexagon have?','6'],
+  ['General knowledge','What is the largest planet in our solar system?','Jupiter','Mars|Jupiter|Saturn|Venus'],
+  ['General knowledge','How many days are in a leap year?','366'],
+  ['Geography','What is the capital of France?','Paris','Paris|Lyon|Nice|Lille'],
+  ['Geography','Which is the longest river in the UK?','Severn','Thames|Severn|Trent|Tyne'],
+  ['Geography','Which continent is Egypt in?','Africa'],
+  ['Science','What gas do plants take in from the air?','Carbon dioxide','Oxygen|Carbon dioxide|Nitrogen|Helium'],
+  ['Science','How many legs does a spider have?','8'],
+  ['Science','What is H2O more commonly called?','Water'],
+  ['History','In which century did the Great Fire of London happen?','17th','15th|16th|17th|18th'],
+  ['History','Which ancient people built the pyramids at Giza?','Egyptians'],
+  ['Christmas','Which reindeer has a famously red nose?','Rudolph'],
+  ['Christmas','On what date is Christmas Day?','25 December'],
+  ['Christmas','What do people traditionally kiss under at Christmas?','Mistletoe','Holly|Ivy|Mistletoe|Tinsel'],
+  ['Food','Which country is pizza originally from?','Italy','Italy|France|Spain|Greece'],
+  ['Food','Paneer is a type of what?','Cheese','Bread|Cheese|Rice|Lentil'],
+  ['Food','What is the main ingredient in hummus?','Chickpeas','Chickpeas|Potato|Rice|Beans'],
+  ['Sport','How many players are in a football team on the pitch?','11'],
+  ['Sport','In which sport do you score a try?','Rugby','Rugby|Tennis|Golf|Cricket'],
+  ['Film and TV','Which film features a toy cowboy called Woody?','Toy Story'],
+  ['Film and TV','What colour is Shrek?','Green','Green|Blue|Red|Yellow']
+].map((r,i)=>({id:'q'+i,c:r[0],q:r[1],a:r[2],o:r[3]?r[3].split('|'):null,why:''}));
 
-document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return; const ds = b.dataset;
-  if (ds.gopen != null) { G.view = ds.gopen; G.err = ''; render(); gTick(); return; }
-  if (ds.gcat) { const c = ds.gcat, a = G.cfg.cats; a.includes(c) ? a.splice(a.indexOf(c), 1) : a.push(c); render(); return; }
-  if (ds.gn) { G.cfg.n = Math.max(1, Math.min(20, G.cfg.n + Number(ds.gn))); render(); return; }
-  if (ds.gaddq != null) {
-    const q = document.getElementById('gq').value.trim(), a = document.getElementById('ga').value.trim(), o = document.getElementById('go').value.split(',').map(x => x.trim()).filter(Boolean);
-    if (!q || !a) { G.err = 'Add a question and its answer.'; render(); return; }
-    if (o.length && !o.some(x => gNorm(x) === gNorm(a))) o.push(a);
-    (S.gcustom = S.gcustom || []).push({id: 'c' + uid(), c: 'Family trivia', q, a, o: o.length ? o : null}); G.err = ''; save(); render(); return;
+const GWORDS = [
+  ['GINGERBREAD','A spiced festive biscuit'],['REINDEER','An animal associated with a sleigh'],
+  ['SNOWFLAKE','A tiny piece of frozen precipitation'],['CHIMNEY','Smoke travels out of a house through this'],
+  ['PUDDING','A traditional festive dessert'],['CINNAMON','A warm spice used in baking'],
+  ['ORNAMENT','A decoration for a Christmas tree'],['EVERGREEN','A tree that keeps its needles or leaves'],
+  ['PRESENT','A gift for someone'],['SLEIGH','A vehicle that slides over snow'],
+  ['HOLLY','A plant with prickly leaves and red berries'],['MISTLETOE','A festive plant hung in doorways'],
+  ['WREATH','A circular decoration often hung on a door'],['STOCKING','A hanging festive gift holder'],
+  ['TINSEL','Shiny strands used to decorate a tree'],['CAROL','A festive song'],['NUTCRACKER','A tool used to crack nuts'],['SNOWMAN','A figure made from packed snow']
+];
+const GHIGH = [
+  {a:'The height of Mount Everest (metres)',av:8849,b:'The depth of the Mariana Trench (metres)',bv:10935},
+  {a:'The number of sides on a dodecagon',av:12,b:'The number of sides on an octagon',bv:8},
+  {a:'The number of bones in an adult human (approximately)',av:206,b:'The number of bones in a newborn baby (approximately)',bv:270},
+  {a:'The boiling point of water at sea level (°C)',av:100,b:'The freezing point of water (°C)',bv:0},
+  {a:'The number of players in a cricket team',av:11,b:'The number of players in a rugby union team',bv:15},
+  {a:'The number of colours traditionally named in a rainbow',av:7,b:'The number of continents',bv:7},
+  {a:'The number of letters in the English alphabet',av:26,b:'The number of months in a year',bv:12},
+  {a:'The number of minutes in an hour',av:60,b:'The number of seconds in a minute',bv:60},
+  {a:'The number of keys on a standard piano',av:88,b:'The number of keys on a standard computer keyboard (varies)',bv:104},
+  {a:'The number of squares on a chessboard',av:64,b:'The number of pieces at the start of a chess game',bv:32}
+];
+const GPROMPTS = [
+  'Wrapping a present','Decorating a Christmas tree','Building a snowman','Untangling fairy lights',
+  'Skating on an icy rink','Making hot chocolate','A penguin waddling','A cat chasing a toy',
+  'Taking a very enthusiastic family photo','Burning your toast','Looking for glasses when they are on your head',
+  'Assembling flat-pack furniture','Winning a race at the last second','Conducting an orchestra',
+  'A robot learning to dance','Walking through deep snow','Blowing out birthday candles',
+  'A chef tasting a very spicy curry','Trying to open a stubborn jar','A squirrel hiding a nut',
+  'A dog chasing its tail','Trying to wrap an awkwardly shaped present','A waiter carrying too many plates',
+  'A person walking against a very strong wind'
+];
+const GHUNT_DEFAULT = [
+  ['I have a face and two hands, but no arms or legs. Find me.','clock'],
+  ['I keep food cool and have shelves inside. Find me.','fridge'],
+  ['I have pages but I am not a website. Find me.','book'],
+  ['I help you see yourself before you leave the house. Find me.','mirror'],
+  ['I am where you might leave your shoes when you come home. Find me.','shoe rack']
+];
+let G = {view:'library',setupType:'quiz',session:null,answers:{},mine:{},history:{},cfg:{cats:['General knowledge','Christmas','Food'],n:6,huntDraft:'',roundSeconds:45},err:'',busy:false};
+const gNorm = x => String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9]/g,'').trim();
+const gPlayers = () => pids();
+const gQs = () => arr((G.session || {}).questions);
+const gCurrent = () => gQs()[Number((G.session || {}).idx) || 0];
+const gScore = pid => Number(((G.session || {}).scores || {})[pid]) || 0;
+const gAnswer = (pid,qid) => ((G.answers[pid] || {})[qid]);
+const gDone = s => s && s.status === 'finished';
+async function gApi(method,path,value){
+  const url = FIREBASE_URL.replace(/\/$/,'') + '/rooms/' + S.key + '/games' + (path ? '/' + path : '') + '.json';
+  const c = new AbortController(), timer = setTimeout(() => c.abort(),9000);
+  try{
+    const res = await fetch(url,{method,signal:c.signal,headers:value !== undefined ? {'Content-Type':'application/json'} : undefined,body:value !== undefined ? JSON.stringify(value) : undefined});
+    if(!res.ok)throw new Error('Game sync failed: '+res.status);
+    return method === 'GET' ? await res.json() : true;
+  }finally{clearTimeout(timer);}
+}
+async function gDo(fn){
+  G.busy=true;G.err='';render();
+  try{await fn();}catch(e){G.err='Could not sync the game. Check the connection and try again.';}
+  G.busy=false;render();
+}
+async function gTick(){
+  if(!S.role||!S.key||S.locked||tab!=='games'||G.busy)return;
+  try{
+    const before=JSON.stringify([G.session,G.answers,G.mine,G.history]);
+    const previousId=G.session && G.session.id;
+    G.session=await gApi('GET','session')||null;
+    G.history=await gApi('GET','history')||{};
+    if(isHost())G.answers=await gApi('GET','answers')||{};
+    else G.mine=await gApi('GET','answers/'+S.pid)||{};
+    const after=JSON.stringify([G.session,G.answers,G.mine,G.history]);
+    if(G.session && G.view!=='setup' && previousId!==G.session.id)G.view='session';
+    if(before!==after && !(document.activeElement && ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)))render();
+    else if(G.session && G.session.status==='active' && G.session.roundEndsAt)gClock();
+  }catch(e){}
+}
+setInterval(gTick,2500);
+function gClock(){
+  const el=document.getElementById('gameClock'),s=G.session;
+  if(!el||!s||!s.roundEndsAt)return;
+  const remain=Math.max(0,Math.ceil((s.roundEndsAt-Date.now())/1000));
+  el.textContent=remain+'s';
+}
+setInterval(gClock,1000);
+function gShuffle(a){
+  const x=a.slice();
+  for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}
+  return x;
+}
+function gScramble(word){
+  for(let i=0;i<15;i++){const v=gShuffle(word.split('')).join('');if(v!==word)return v;}
+  return word.split('').reverse().join('');
+}
+function gMake(type){
+  const count=Math.max(3,Math.min(15,Number(G.cfg.n)||6));
+  let questions=[],keys={},title='';
+  if(type==='quiz'){
+    const pool=GBANK.concat(S.gcustom||[]).filter(q=>G.cfg.cats.includes(q.c));
+    const chosen=gShuffle(pool).slice(0,Math.min(count,pool.length));
+    chosen.forEach((q,i)=>{const id='r'+i;questions.push({id,prompt:q.q,options:q.o||null,category:q.c});keys[id]={answer:q.o ? String(q.o.findIndex(x=>gNorm(x)===gNorm(q.a))) : q.a,explanation:q.why||''};});
+    title='Family Quiz';
+  }else if(type==='scramble'){
+    const chosen=gShuffle(GWORDS).slice(0,count);
+    chosen.forEach((w,i)=>{const id='r'+i;questions.push({id,prompt:gScramble(w[0]),clue:w[1],category:'Word challenge'});keys[id]={answer:w[0]};});
+    title='Word Scramble';
+  }else if(type==='higher'){
+    const chosen=gShuffle(GHIGH).slice(0,count);
+    chosen.forEach((v,i)=>{const id='r'+i;const opts=v.av===v.bv?[v.a,v.b,'They are equal']: [v.a,v.b];const answer=v.av===v.bv?'2':v.av>v.bv?'0':'1';questions.push({id,prompt:'Which has the higher value?',options:opts,category:'Higher or Lower'});keys[id]={answer,explanation:v.av===v.bv?'The values are equal.':(v.av>v.bv?v.a:v.b)+' has the higher value.'};});
+    title='Higher or Lower';
+  }else if(type==='charades'||type==='pictionary'){
+    const chosen=gShuffle(GPROMPTS).slice(0,count);
+    chosen.forEach((p,i)=>{questions.push({id:'r'+i,prompt:p,category:type==='charades'?'Act it out':'Draw it'});});
+    title=type==='charades'?'Charades':'Pictionary';
+  }else if(type==='hunt'){
+    let clues=(G.cfg.huntDraft||'').split(/\r?\n/).map(line=>line.split('|').map(x=>x.trim())).filter(x=>x.length>=2&&x[0]&&x[1]);
+    if(!clues.length)clues=GHUNT_DEFAULT;
+    clues=clues.slice(0,12);
+    clues.forEach((x,i)=>{const id='r'+i;questions.push({id,prompt:x[0],category:'Treasure clue'});keys[id]={answer:x[1]};});
+    title='Treasure Hunt';
   }
-  if (ds.gnew != null) gDo(async () => {
-    const pool = GBANK.concat(S.gcustom || []).filter(q => G.cfg.cats.includes(q.c)).sort(() => Math.random() - .5).slice(0, G.cfg.n);
-    if (!pool.length) { G.err = 'Pick a category that has questions.'; return; }
-    S.gkey = {}; pool.forEach((q, i) => S.gkey['q' + i] = q.a); save();
-    await http('PUT', S.key, 'games/quizans', null);
-    await http('PUT', S.key, 'games/quiz', {id: uid(), state: 'lobby', idx: 0, qs: pool.map((q, i) => ({id: 'q' + i, q: q.q, o: q.o}))});
-    G.ans = {}; G.sess = await http('GET', S.key, 'games/quiz');
-  });
-  else if (ds.gstart != null) gDo(async () => { G.sess.state = 'q'; await http('PUT', S.key, 'games/quiz', G.sess); });
-  else if (ds.greveal != null) gDo(async () => {
-    const ss = G.sess, q = gQs()[+ss.idx || 0]; if ((ss.rv || {})[q.id]) return;
-    const ans = (await http('GET', S.key, 'games/quizans')) || {}, correct = (S.gkey || {})[q.id], res = ss.res || {}, p = {};
-    pids().forEach(pid => { const a = (ans[pid] || {})[q.id], ok = a != null && gNorm(a) === gNorm(correct); p[pid] = {a: a == null ? '' : a, ok}; if (ok) res[pid] = (res[pid] || 0) + 1; });
-    ss.rv = Object.assign(ss.rv || {}, {[q.id]: {a: correct, p}}); ss.res = res; ss.state = 'rev'; await http('PUT', S.key, 'games/quiz', ss);
-  });
-  else if (ds.gnext != null) gDo(async () => { const ss = G.sess; if ((+ss.idx || 0) + 1 < gQs().length) { ss.idx = (+ss.idx || 0) + 1; ss.state = 'q'; } else ss.state = 'done'; await http('PUT', S.key, 'games/quiz', ss); });
-  else if (ds.gend != null) gDo(async () => { await http('PUT', S.key, 'games/quiz', null); await http('PUT', S.key, 'games/quizans', null); S.gkey = {}; save(); G.sess = null; G.ans = {}; G.mine = {}; });
-  else if (ds.gsub != null || ds.gsubtxt != null) {
-    const q = gQs()[+(G.sess || {}).idx || 0]; if (!q || G.mine[q.id] != null) return;
-    const val = ds.gsub != null ? ds.gsub : (document.getElementById('gtxt').value || '').trim(); if (!val) return;
-    G.mine[q.id] = val; render();
-    http('PUT', S.key, 'games/quizans/' + S.pid + '/' + q.id, val).catch(() => { delete G.mine[q.id]; G.err = 'Answer not sent. Try again.'; render(); });
+  return {title,questions,keys};
+}
+function gTile(type,mark,title,desc,meta){
+  const active=G.session && !gDone(G.session);
+  const allowed=isHost() ? (!active || G.session.type===type) : (!!active && G.session.type===type);
+  const label=active && G.session.type===type ? 'Open ↗' : isHost() ? 'Set up ↗' : 'Host starts this';
+  const body=`<span class="game-glyph">${mark}</span><span class="game-tile-title">${title}</span><span class="game-tile-detail">${desc}</span><span class="game-tile-foot">${meta}<b>${label}</b></span>`;
+  return allowed ? `<button class="game-tile" data-gopen="${type}">${body}</button>` : `<div class="game-tile" aria-disabled="true" style="opacity:.68">${body}</div>`;
+}
+function gBoard(scores){
+  const list=gPlayers().slice().sort((a,b)=>(Number(scores[b])||0)-(Number(scores[a])||0));
+  return `<div class="game-scoreboard">${list.map((pid,i)=>`<div class="game-score-row"><span class="game-rank">${i+1}</span><strong>${esc(nameOf(pid))}</strong><b>${Number(scores[pid])||0}</b></div>`).join('')}</div>`;
+}
+function gHistoryView(){
+  const rows=Object.values(G.history||{}).sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0)).slice(0,8);
+  const totals={};gPlayers().forEach(pid=>totals[pid]=0);
+  Object.values(G.history||{}).forEach(h=>gPlayers().forEach(pid=>totals[pid]=(totals[pid]||0)+(Number((h.scores||{})[pid])||0)));
+  return `<div class="game-session"><h2>Games leaderboard</h2>${gBoard(totals)}<p class="game-small">Points accumulated across completed games. Activity scores remain separate.</p></div>
+  ${rows.length?`<div class="game-session"><h2>Recent results</h2>${rows.map(h=>`<div class="game-player-line"><span>${esc(h.title)}</span><span>${new Date(h.finishedAt).toLocaleDateString('en-GB')}</span><strong>${gPlayers().map(pid=>esc(nameOf(pid))+': '+(Number((h.scores||{})[pid])||0)).join(' · ')}</strong></div>`).join('')}</div>`:''}`;
+}
+function gLibrary(){
+  const active=G.session && !gDone(G.session);
+  return `<div class="game-intro"><p class="game-eyebrow">THE FAMILY ARCADE</p><h2>Games night</h2><p>Two players, a handful of challenges and a friendly family rivalry.</p></div>
+  <div class="game-grid">
+    ${gTile('quiz','✦','Family Quiz','Multiple-choice and typed questions.','6–15 rounds')}
+    ${gTile('scramble','Aa','Word Scramble','Race to unscramble festive words.','3–15 rounds')}
+    ${gTile('charades','↗','Charades','Act a prompt while the other guesses.','Timed turns')}
+    ${gTile('hunt','⌖','Treasure Hunt','Follow clues around your home.','Custom clues')}
+    ${gTile('higher','↕','Higher or Lower','Choose which fact has the higher value.','Quick rounds')}
+    ${gTile('pictionary','✎','Pictionary','Draw on paper while the other guesses.','Timed turns')}
+  </div>
+  ${active?`<div class="game-session"><h2>Game in progress</h2><p class="hint">${esc(G.session.title)} · ${G.session.status==='lobby'?'Waiting to start':'Round '+(Number(G.session.idx)+1)+' of '+gQs().length}</p><button class="btn gold big" data-gresume>Return to game</button></div>`:''}
+  ${gHistoryView()}<p class="game-small">You organise and score the games. Mum and Dad are the only players.</p>`;
+}
+function gSetup(type){
+  const titles={quiz:'Set up the Family Quiz',scramble:'Set up Word Scramble',charades:'Set up Charades',hunt:'Set up Treasure Hunt',higher:'Set up Higher or Lower',pictionary:'Set up Pictionary'};
+  const countRow=`<div class="score" style="margin-top:12px"><label>Rounds</label><div class="stepper"><button data-gcount="-1" aria-label="Fewer rounds">−</button><input type="number" value="${G.cfg.n}" readonly><button data-gcount="1" aria-label="More rounds">+</button></div></div>
+    <div class="row" style="margin-top:10px"><label class="hint" for="gtime" style="flex:1;margin:0">Time per round</label><select id="gtime" style="width:120px;flex:none"><option value="30" ${G.cfg.roundSeconds===30?'selected':''}>30 seconds</option><option value="45" ${G.cfg.roundSeconds===45?'selected':''}>45 seconds</option><option value="60" ${G.cfg.roundSeconds===60?'selected':''}>1 minute</option><option value="90" ${G.cfg.roundSeconds===90?'selected':''}>90 seconds</option><option value="120" ${G.cfg.roundSeconds===120?'selected':''}>2 minutes</option></select></div>`;
+  let details='';
+  if(type==='quiz'){
+    details=`<p class="hint">Choose the question categories. Players answer separately; you reveal the answer and score each round.</p><div class="game-setup-row">${GCATS.map(c=>`<button class="chip ${G.cfg.cats.includes(c)?'on':''}" data-gcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>${countRow}
+    <div class="item"><strong>Add a custom question</strong><input id="gq" type="text" maxlength="140" placeholder="Question" style="margin-top:8px"><input id="ga" type="text" maxlength="70" placeholder="Correct answer" style="margin-top:7px"><input id="go" type="text" maxlength="150" placeholder="Options separated by | (optional)" style="margin-top:7px"><button class="btn sec big" data-gaddq>Save custom question</button><p class="game-small">${(S.gcustom||[]).length} custom questions saved on this host device.</p></div>`;
+  }else if(type==='hunt'){
+    details=`<p class="hint">Write one clue per line, followed by a vertical bar and its answer. Example: “I tell the time | clock”. The players will see the clue, submit an answer and you reveal it.</p><textarea id="huntDraft" rows="7" maxlength="2400" placeholder="I tell the time | clock&#10;I keep food cold | fridge">${esc(G.cfg.huntDraft||'')}</textarea>${countRow}`;
+  }else if(type==='charades'||type==='pictionary'){
+    details=`<p class="hint">${type==='charades'?'One player acts while the other guesses.':'One player draws on paper while the other guesses.'} You control the prompts and award a point when the guess is correct.</p>${countRow}<p class="game-small">The actor/drawer sees the prompt on their phone. The guesser does not.</p>`;
+  }else if(type==='higher'){
+    details=`<p class="hint">Each round shows two facts. Players choose which has the higher value. Equal values are included as a trick question.</p>${countRow}`;
+  }else{
+    details=`<p class="hint">Players see a clue and race to type the hidden word. You reveal the correct answer after both have submitted or when you decide.</p>${countRow}`;
   }
+  return `<button class="linkbtn" style="text-align:left" data-gback>← Games</button><div class="game-session"><p class="game-eyebrow">HOST SETUP</p><h2>${titles[type]}</h2>${details}
+    ${G.err?`<p class="err">${esc(G.err)}</p>`:''}<button class="btn gold big" data-gcreate="${type}" ${G.busy?'disabled':''}>Create game</button></div>`;
+}
+function gHostSession(){
+  const s=G.session,q=gCurrent(),idx=Number(s.idx)||0,players=gPlayers(),score=s.scores||{};
+  if(s.status==='lobby')return `<div class="game-session"><p class="game-eyebrow">READY TO PLAY</p><h2>${esc(s.title)}</h2><p class="hint">${gQs().length} rounds · Mum and Dad have joined.</p>${players.map(pid=>`<div class="game-player-line"><span>${esc(nameOf(pid))}</span><span class="tag ok">Ready</span></div>`).join('')}<button class="btn gold big" data-gstart>Start game</button><button class="btn sec big" data-gfinish>Cancel game</button></div>`;
+  if(s.status==='finished')return `<div class="game-session"><p class="game-eyebrow">GAME COMPLETE</p><h2>${esc(s.title)}</h2><p class="hint">Final scores</p>${gBoard(score)}<button class="btn gold big" data-gback>Back to games</button></div>`;
+  if(!q)return '<div class="game-session"><h2>Preparing the next round…</h2></div>';
+  if(s.status==='active' && ['charades','pictionary'].includes(s.type)){
+    const actor=s.actorPid,guesser=players.find(pid=>pid!==actor),word=s.type==='charades'?'acting':'drawing';
+    return `<div class="game-session"><p class="game-eyebrow">ROUND ${idx+1} OF ${gQs().length}</p><h2>${esc(s.title)}</h2><p class="game-category">${word.toUpperCase()} PROMPT</p><div class="game-prompt">${esc(q.prompt)}</div>
+      <div class="game-player-line"><span>Time remaining</span><strong id="gameClock">${Math.max(0,Math.ceil(((s.roundEndsAt||Date.now())-Date.now())/1000))}s</strong></div><p class="hint">${esc(nameOf(actor))} is ${word}; ${esc(nameOf(guesser))} is guessing.</p>
+      <div class="game-setup-row">${players.map(pid=>`<button class="chip ${actor===pid?'on':''}" data-gactor="${pid}">${esc(nameOf(pid))} ${actor===pid?'· '+(s.type==='charades'?'Acting':'Drawing'):''}</button>`).join('')}</div>
+      <button class="btn gold big" data-gaward="${guesser}">Award point to ${esc(nameOf(guesser))}</button><button class="btn sec big" data-gskip>Skip prompt</button><button class="btn line big" data-gfinish>End game</button></div><div class="game-session"><h2>Scores</h2>${gBoard(score)}</div>`;
+  }
+  if(s.status==='active'){
+    const rows=players.map(pid=>`<div class="game-player-line"><span>${esc(nameOf(pid))}</span>${gAnswer(pid,q.id)!=null?'<span class="tag ok">Submitted</span>':'<span class="tag warn">Waiting</span>'}</div>`).join('');
+    const qtext=`<p class="game-category">${esc(q.category||'')}</p><div class="game-prompt">${esc(q.prompt)}</div>`;
+    const opts=q.options?`<div class="game-choice-list">${q.options.map((o,i)=>`<div class="game-choice"><span>${String.fromCharCode(65+i)}</span>${esc(o)}</div>`).join('')}</div>`:'';
+    return `<div class="game-session"><p class="game-eyebrow">ROUND ${idx+1} OF ${gQs().length}</p><h2>${esc(s.title)}</h2>${qtext}${opts}${q.clue?`<p class="hint">Clue: ${esc(q.clue)}</p>`:''}<p class="hint">Player submissions</p>${rows}
+      <button class="btn gold big" data-greveal>Reveal answer and score</button><button class="btn line big" data-gfinish>End game</button></div><div class="game-session"><h2>Scores</h2>${gBoard(score)}</div>`;
+  }
+  if(s.status==='revealed'){
+    const r=(s.reveals||{})[q.id]||{};
+    if(['charades','pictionary'].includes(s.type))return `<div class="game-session"><p class="game-eyebrow">ROUND COMPLETE</p><h2>${esc(s.title)}</h2><div class="game-prompt">${esc(q.prompt)}</div><p class="hint">${r.awardedTo?esc(nameOf(r.awardedTo))+' earns a point.':'No point awarded.'}</p><button class="btn gold big" data-gnext>Next round</button><button class="btn line big" data-gfinish>Finish game</button></div><div class="game-session"><h2>Scores</h2>${gBoard(score)}</div>`;
+    return `<div class="game-session"><p class="game-eyebrow">ANSWER REVEALED</p><h2>${esc(s.title)}</h2><div class="game-prompt">${esc(r.answer||'No answer')}</div>${r.explanation?`<p class="hint">${esc(r.explanation)}</p>`:''}
+      ${players.map(pid=>{const v=(r.players||{})[pid]||{};return `<div class="game-result-line"><strong>${esc(nameOf(pid))}</strong><span>${esc(v.answer||'No answer')}</span><b class="${v.correct?'good':'bad'}">${v.correct?'+1':'0'}</b></div>`;}).join('')}
+      <button class="btn gold big" data-gnext>Next round</button><button class="btn line big" data-gfinish>Finish game</button></div><div class="game-session"><h2>Scores</h2>${gBoard(score)}</div>`;
+  }
+  return '';
+}
+function gPlayerSession(){
+  const s=G.session,q=gCurrent(),idx=Number(s.idx)||0;
+  if(!s)return `<div class="game-session"><p class="game-eyebrow">THE FAMILY ARCADE</p><h2>No game in progress</h2><p class="hint">The host will set up a game when you are ready.</p></div>`;
+  if(s.status==='lobby')return `<div class="game-session"><p class="game-eyebrow">GET READY</p><h2>${esc(s.title)}</h2><p class="hint">The host is preparing the game. It will start shortly.</p><div class="game-wait"><i></i><i></i><i></i></div></div>`;
+  if(s.status==='finished')return `<div class="game-session"><p class="game-eyebrow">GAME COMPLETE</p><h2>${esc(s.title)}</h2>${gBoard(s.scores||{})}<p class="hint">The host can start another game when ready.</p></div>`;
+  if(!q)return `<div class="game-session"><h2>Waiting for the next round…</h2></div>`;
+  if(s.status==='active' && ['charades','pictionary'].includes(s.type)){
+    const actor=s.actorPid===S.pid, label=s.type==='charades'?'acting':'drawing';
+    return `<div class="game-session"><p class="game-eyebrow">ROUND ${idx+1} OF ${gQs().length}</p><h2>${esc(s.title)}</h2>
+      <div class="game-player-line"><span>Time remaining</span><strong id="gameClock">${Math.max(0,Math.ceil(((s.roundEndsAt||Date.now())-Date.now())/1000))}s</strong></div>${actor?`<p class="hint">You are ${label}. ${s.type==='charades'?'Act without saying the words.':'Draw on paper so the other player can guess.'}</p><div class="game-prompt">${esc(q.prompt)}</div><p class="game-status">Keep the prompt secret from the other player.</p>`:`<div class="game-prompt game-secret">Watch ${esc(nameOf(s.actorPid))} ${label} and try to guess!</div><p class="hint">The host will award the point if you guess correctly.</p>`}
+      <div class="game-wait"><i></i><i></i><i></i></div></div>`;
+  }
+  if(s.status==='active'){
+    const already=G.mine[q.id];
+    let controls='';
+    if(already!=null)controls=`<div class="final"><span class="lab">Submitted</span>${esc(already===''?'Answer sent':q.options?String(q.options[Number(already)]||already):already)}</div><p class="game-status">Your answer is locked until the host reveals the result.</p>`;
+    else if(q.options)controls=`<div class="game-choice-list">${q.options.map((o,i)=>`<button class="game-choice" data-ganswer="${i}"><span>${String.fromCharCode(65+i)}</span>${esc(o)}</button>`).join('')}</div>`;
+    else controls=`<input id="gameTyped" type="text" maxlength="100" placeholder="Your answer" style="margin-top:8px"><button class="btn gold big" data-gsubmit>Submit answer</button>`;
+    return `<div class="game-session"><p class="game-eyebrow">ROUND ${idx+1} OF ${gQs().length}</p><div class="game-player-line"><span>Time remaining</span><strong id="gameClock">${Math.max(0,Math.ceil(((s.roundEndsAt||Date.now())-Date.now())/1000))}s</strong></div><p class="game-category">${esc(q.category||s.title)}</p><h2 class="game-question">${esc(q.prompt)}</h2>${q.clue?`<p class="hint">Clue: ${esc(q.clue)}</p>`:''}${controls}</div>`;
+  }
+  if(s.status==='revealed'){
+    const r=(s.reveals||{})[q.id]||{},v=(r.players||{})[S.pid]||{};
+    if(['charades','pictionary'].includes(s.type))return `<div class="game-session"><p class="game-eyebrow">ROUND COMPLETE</p><h2>${esc(s.title)}</h2><p class="hint">${r.awardedTo===S.pid?'You earned a point!':'The host has recorded the result.'}</p><div class="game-wait"><i></i><i></i><i></i></div></div>`;
+    return `<div class="game-session"><p class="game-eyebrow">YOUR RESULT</p><h2>${v.correct?'Well done!':'Next one!'}</h2><div class="game-prompt">${esc(r.answer||'')}</div><p class="hint">Your answer: ${esc(v.answer||'No answer')}</p><p class="game-status">${v.correct?'You earned a point.':'No point this round.'}</p>${r.explanation?`<p class="hint">${esc(r.explanation)}</p>`:''}</div>`;
+  }
+  return '';
+}
+function gamesView(){
+  if(G.view==='setup' && isHost())return gSetup(G.setupType);
+  if(G.view==='session' && G.session)return isHost()?gHostSession():gPlayerSession();
+  return gLibrary();
+}
+function gBuildHistory(){
+  const s=G.session;if(!s||s.historySaved)return;
+  const item={id:s.id,title:s.title,type:s.type,scores:s.scores||{},finishedAt:Date.now()};
+  gApi('PUT','history/'+s.id,item).then(()=>{s.historySaved=true;gApi('PUT','session',s);}).catch(()=>{});
+}
+async function gLaunch(type){
+  if(!isHost())return;
+  if(G.session && !gDone(G.session)){G.err='Finish the current game before starting another.';render();return;}
+  if(gPlayers().length!==2){G.err='Both Mum and Dad must join before a game can start.';render();return;}
+  if(type==='hunt')G.cfg.huntDraft=G.cfg.huntDraft||GHUNT_DEFAULT.map(x=>x[0]+' | '+x[1]).join('\n');
+  const built=gMake(type);
+  if(!built.questions.length){G.err='No questions are available. Choose another category or add questions.';render();return;}
+  G.busy=true;render();
+  try{
+    const id=uid(),scores={};gPlayers().forEach(pid=>scores[pid]=0);
+    S.gkey=built.keys;save();try{localStorage.setItem('xmas-game-key-'+S.key,JSON.stringify(S.gkey));}catch(e){}
+    const session={id,type,title:built.title,status:'lobby',idx:0,questions:built.questions,scores,actorPid:gPlayers()[0],reveals:{},roundSeconds:Number(G.cfg.roundSeconds)||45,roundEndsAt:null,createdAt:Date.now(),historySaved:false};
+    await gApi('PUT','answers',null);await gApi('PUT','session',session);
+    G.session=session;G.answers={};G.mine={};G.view='session';
+  }catch(e){G.err='Could not create the game. Check your connection.';}
+  G.busy=false;render();
+}
+async function gSubmit(value){
+  const s=G.session,q=gCurrent();if(!s||s.status!=='active'||isHost()||!q)return;
+  if(G.mine[q.id]!=null)return;
+  const v=String(value==null?'':value).trim();if(!v)return;
+  G.mine[q.id]=v;render();
+  try{await gApi('PUT','answers/'+S.pid+'/'+q.id,v);}catch(e){delete G.mine[q.id];G.err='Your answer was not sent. Please try again.';render();}
+}
+async function gReveal(){
+  const s=G.session,q=gCurrent();if(!isHost()||!s||s.status!=='active'||!q)return;
+  if(s.reveals && s.reveals[q.id])return;
+  if(['charades','pictionary'].includes(s.type))return;
+  G.busy=true;render();
+  try{
+    G.answers=await gApi('GET','answers')||{};
+    const secretRow=(S.gkey||{})[q.id] || {},secret=secretRow.answer,players={},scores=s.scores||{};
+    gPlayers().forEach(pid=>{
+      const answer=gAnswer(pid,q.id),value=answer==null?'':String(answer);
+      const correct=q.options && ['quiz','higher'].includes(s.type)
+        ? value!=='' && Number(value)===Number(secret)
+        : value!=='' && gNorm(value)===gNorm(secret);
+      players[pid]={answer:q.options&&value!==''?String(q.options[Number(value)]||value):value,correct};
+      if(correct)scores[pid]=(Number(scores[pid])||0)+1;
+    });
+    s.scores=scores;s.reveals=s.reveals||{};s.reveals[q.id]={answer:q.options&&['quiz','higher'].includes(s.type)?String(q.options[Number(secret)]||secret):secret,explanation:secretRow.explanation||'',players};
+    s.status='revealed';await gApi('PUT','session',s);
+  }catch(e){G.err='Could not reveal this round. Try again.';}
+  G.busy=false;render();
+}
+async function gAward(pid){
+  const s=G.session,q=gCurrent();if(!isHost()||!s||s.status!=='active'||!['charades','pictionary'].includes(s.type)||!gPlayers().includes(pid))return;
+  s.scores[pid]=(Number(s.scores[pid])||0)+1;s.reveals=s.reveals||{};s.reveals[q.id]={awardedTo:pid};s.status='revealed';
+  await gSaveSession();
+}
+async function gSkip(){
+  const s=G.session,q=gCurrent();if(!isHost()||!s||s.status!=='active'||!q)return;
+  s.reveals=s.reveals||{};s.reveals[q.id]={skipped:true};s.status='revealed';await gSaveSession();
+}
+async function gSaveSession(){
+  if(!G.session)return;
+  G.busy=true;render();
+  try{
+    await gApi('PUT','session',G.session);
+  }catch(e){G.err='Could not sync this game change.';}
+  G.busy=false;render();
+}
+async function gStart(){
+  const s=G.session;if(!isHost()||!s||s.status!=='lobby')return;
+  s.status='active';s.startedAt=Date.now();
+  s.roundEndsAt=Date.now()+(Number(s.roundSeconds)||45)*1000;
+  await gSaveSession();
+}
+async function gNext(){
+  const s=G.session;if(!isHost()||!s)return;
+  const next=Number(s.idx)+1;
+  if(next>=s.questions.length){s.status='finished';s.finishedAt=Date.now();await gSaveSession();gBuildHistory();return;}
+  s.idx=next;s.status='active';s.roundEndsAt=Date.now()+(Number(s.roundSeconds)||45)*1000;
+  if(['charades','pictionary'].includes(s.type))s.actorPid=gPlayers()[next%gPlayers().length];
+  await gSaveSession();
+}
+async function gFinish(){
+  const s=G.session;if(!isHost()||!s)return;
+  s.status='finished';s.finishedAt=Date.now();await gSaveSession();gBuildHistory();
+}
+function gSetActor(pid){
+  const s=G.session;if(!isHost()||!s||!['charades','pictionary'].includes(s.type)||!gPlayers().includes(pid))return;
+  s.actorPid=pid;gSaveSession();
+}
+
+/* Game actions are delegated so they continue working after every render. */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.gopen!=null){
+    if(G.session && G.session.type===d.gopen && G.session.status!=='finished'){G.view='session';}
+    else if(isHost()){G.setupType=d.gopen;G.view='setup';G.err='';}
+    render();if(G.session)gTick();return;
+  }
+  if(d.gback!=null){G.view='library';G.err='';render();return;}
+  if(d.gresume!=null){G.view='session';render();return;}
+  if(d.gcat){const a=G.cfg.cats;if(a.includes(d.gcat))a.splice(a.indexOf(d.gcat),1);else a.push(d.gcat);render();return;}
+  if(d.gcount){G.cfg.n=Math.max(3,Math.min(15,G.cfg.n+Number(d.gcount)));render();return;}
+  if(d.gaddq!=null){
+    const q=document.getElementById('gq').value.trim(),a=document.getElementById('ga').value.trim(),o=document.getElementById('go').value.split('|').map(x=>x.trim()).filter(Boolean);
+    if(!q||!a){G.err='Add a question and its answer.';render();return;}
+    if(o.length&&!o.some(x=>gNorm(x)===gNorm(a)))o.push(a);
+    (S.gcustom=S.gcustom||[]).push({id:'custom'+uid(),c:'Family trivia',q,a,o:o.length?o:null,why:''});
+    G.cfg.cats.push('Family trivia');G.cfg.cats=[...new Set(G.cfg.cats)];save();render();return;
+  }
+  if(d.gcreate){
+    if(d.gcreate==='hunt')G.cfg.huntDraft=(document.getElementById('huntDraft')||{}).value||G.cfg.huntDraft;
+    G.cfg.n=Math.max(3,Math.min(15,G.cfg.n));
+    gLaunch(d.gcreate);return;
+  }
+  if(d.gstart!=null){gDo(gStart);return;}
+  if(d.gfinish!=null){gDo(gFinish);return;}
+  if(d.greveal!=null){gReveal();return;}
+  if(d.gnext!=null){gDo(gNext);return;}
+  if(d.gaward){gDo(()=>gAward(d.gaward));return;}
+  if(d.gskip!=null){gDo(gSkip);return;}
+  if(d.gactor){gSetActor(d.gactor);return;}
+  if(d.ganswer!=null){gSubmit(d.ganswer);return;}
+  if(d.gsubmit!=null){const input=document.getElementById('gameTyped');if(input)gSubmit(input.value);return;}
 });
+document.addEventListener('input',e=>{
+  if(e.target && e.target.id==='huntDraft')G.cfg.huntDraft=e.target.value;
+});
+document.addEventListener('change',e=>{
+  if(e.target && e.target.id==='gtime')G.cfg.roundSeconds=Number(e.target.value)||45;
+});
+
 </script>
 </body>
 </html>
