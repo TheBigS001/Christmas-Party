@@ -20,16 +20,19 @@
   --display:'Fraunces',Georgia,serif; --body:'Nunito',system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%}
+html{background:#3b0610}
+html,body{margin:0;height:100%}
 body{
   font-family:var(--body);color:var(--cream);
   background:radial-gradient(1200px 600px at 50% -10%,#b3182f 0%,var(--red) 35%,var(--red-deep) 75%,var(--red-dark) 100%) fixed;
-  padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));
+  background-color:#3b0610;
+  position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;
 }
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:env(safe-area-inset-top) 0 24px}
 header{text-align:center;padding:18px 18px 4px}
 header h1{font-family:var(--display);font-weight:800;font-size:1.7rem;margin:0;color:var(--gold-soft);letter-spacing:.01em;text-shadow:0 2px 0 var(--red-dark)}
 .wrap{max-width:640px;margin:0 auto;padding:0 12px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#5e0a16,#3b0610);border-top:3px solid var(--gold)}
+.tabs{flex:none;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#5e0a16,#3b0610);border-top:3px solid var(--gold)}
 .tabs button{flex:1;min-height:52px;padding:6px 2px;border-radius:14px;border:0;background:transparent;color:var(--gold-soft);font:800 .8rem var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tabs button .ic{font-size:1.3rem;line-height:1}
 .tabs button.on{background:var(--gold);color:var(--red-dark)}
@@ -74,12 +77,14 @@ button.ghost{background:none;border:0;color:var(--red);font:800 1.2rem var(--bod
 </style>
 </head>
 <body>
+<div class="scroll" id="scroll">
 <header><h1 id="title">Christmas</h1></header>
 <div class="wrap">
-  <nav class="tabs" id="tabs"></nav>
   <main id="view"></main>
   <p class="note">Saved on this phone only.</p>
 </div>
+</div>
+<nav class="tabs" id="tabs"></nav>
 
 <script>
 const DAYS = 3;
@@ -170,7 +175,7 @@ function boardView(){
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset;
-  if (ds.tab) { tab = ds.tab; render(); window.scrollTo(0, 0); return; }
+  if (ds.tab) { tab = ds.tab; render(); document.getElementById('scroll').scrollTop = 0; return; }
   if (ds.addmeal != null) {
     const el = document.getElementById('newmeal'); const text = el.value.trim(); if (!text) return;
     S.days[+ds.addmeal].meals.push({id: uid(), text, votes: [], chosen: false});
