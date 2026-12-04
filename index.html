@@ -87,6 +87,11 @@ button.ghost{background:none;border:0;color:var(--red);font:800 1.2rem var(--bod
 .tabs button.single{font-size:.9rem}
 .pls li{padding:8px 0;font-weight:800}
 .pls{margin:0;padding-left:20px}
+
+.err{color:#b3121f;font-weight:800;margin:6px 0}
+.linkbtn{display:block;width:100%;background:none;border:0;color:var(--red);font:800 .95rem var(--body);padding:14px 8px;text-decoration:underline;cursor:pointer}
+input[type=password]{width:100%;min-height:48px;padding:11px 12px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
+button:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -101,14 +106,10 @@ button.ghost{background:none;border:0;color:var(--red);font:800 1.2rem var(--bod
 <nav class="tabs" id="tabs"></nav>
 
 <script>
-const DAYS = 3;
-// ONLINE SYNC: paste your Firebase Realtime Database URL between the quotes, e.g.
-// 'https://your-project-default-rtdb.europe-west1.firebasedatabase.app'
 const FIREBASE_URL = 'https://christmas-party-1e21c-default-rtdb.europe-west1.firebasedatabase.app';
-const ROOM = 'xmas2026';
-const KEY = 'xmas-base-v4';
+const KEY = 'xmas-party-v5';
 const SLOTS = ['Breakfast', 'Lunch', 'Dinner'];
-const uid = () => Math.random().toString(36).slice(2, 9);
+const uid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 const MEALS = [
   [['Pancakes with berries','Veggie full English','Pastries and fruit'],['Veggie sushi','Veggie burgers','Falafel wraps'],['Veggie pasta night','Paneer curry feast','Halloumi and chips']],
   [['Eggs on toast','Croissants and coffee','Porridge bar'],['Margherita pizza','Veggie ramen with egg','Cheese sandwiches and tomato soup'],['Veggie tapas','Chips with mushy peas and halloumi','Nut roast dinner']],
@@ -116,157 +117,252 @@ const MEALS = [
 ];
 const ACTS = [['Bowling','Mini golf','Quiz night'],['Escape room','Karaoke','Cooking challenge'],['Board game tournament','Treasure hunt','Film night']];
 
-function fresh(){
-  return {
-    role: null, me: 0, players: ['Surbhi', 'Shobhit'], winnerShown: false,
-    days: Array.from({length: DAYS}, (_, d) => ({
-      meals: SLOTS.map((name, s) => ({name, chosen: null, picks: [null, null], options: MEALS[d][s].map(text => ({id: uid(), text}))})),
-      activities: ACTS[d].map(text => ({id: uid(), text, scores: ['', ''], t: null}))
-    }))
-  };
-}
-function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ return fresh(); } }
+const defaultPlan = () => ({days: MEALS.map((ms, d) => ({
+  meals: SLOTS.map((name, s) => ({name, chosen: null, options: ms[s].map(text => ({id: uid(), text}))})),
+  activities: ACTS[d].map(text => ({id: uid(), text}))}))});
+const fresh = () => ({role: null, key: null, pw: '', pid: null, myName: '', joinT: 0, plan: null, players: {}, picks: {}, scores: {}, winnerShown: false, locked: false, notice: ''});
+function load(){ try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){ return fresh(); } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
 let S = load();
-let tab = 'day0';
-let confirmReset = false;
-let pendingRole = null;
-const dirty = {plan: false, scores: false, p0: false, p1: false};
-let flushTimer = null, pulledOnce = false, pendingRender = false, syncState = FIREBASE_URL ? 'wait' : 'off';
-function touch(k){ dirty[k] = true; save(); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 400); }
+let tab = 'day0', screen = 'start', ERR = '', BUSY = false, F = {}, tmpKey = null, confirmKey = '', pendingLeave = false, showPw = false;
+let dirty = {plan: false, scores: false, name: false, picks: {}, remove: {}};
+let flushTimer = null, pulledOnce = false, pendingRender = false, syncState = 'wait';
+class UErr extends Error {}
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pname = i => (S.players[i] || '').trim() || ('Player ' + (i + 1));
+const arr = x => Array.isArray(x) ? x : (x ? Object.values(x) : []);
 const isHost = () => S.role === 'host';
-
+const sk = (d, si) => d + '_' + si;
+const pickOf = (pid, d, si) => (S.picks[pid] || {})[sk(d, si)] || null;
+const nameOf = pid => (S.players[pid] && S.players[pid].name) || 'Player';
+const pids = () => Object.keys(S.players).sort((a, b) => (S.players[a].t || 0) - (S.players[b].t || 0));
+const when = t => t ? new Date(t).toLocaleString('en-GB', {weekday: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+const scoreOf = (aid, pid) => { const s = S.scores[aid]; return s && s.v && s.v[pid] != null ? s.v[pid] : ''; };
 function totals(){
-  const t = [0, 0];
-  S.days.forEach(d => d.activities.forEach(a => [0, 1].forEach(i => t[i] += Number(a.scores[i]) || 0)));
+  const t = {}; pids().forEach(p => t[p] = 0);
+  const ids = new Set(); S.plan.days.forEach(d => d.activities.forEach(a => ids.add(a.id)));
+  Object.keys(S.scores).forEach(aid => { if (!ids.has(aid)) return; const v = S.scores[aid].v || {}; Object.keys(v).forEach(p => { if (p in t) t[p] += Number(v[p]) || 0; }); });
   return t;
 }
-const when = t => t ? new Date(t).toLocaleString('en-GB', {weekday: 'short', hour: '2-digit', minute: '2-digit'}) : '';
 
-
-/* ---------- online sync (Firebase Realtime Database over REST) ---------- */
-const arr = x => Array.isArray(x) ? x : (x ? Object.values(x) : []);
-const url = p => FIREBASE_URL.replace(/\/$/, '') + '/' + ROOM + '/' + p + '.json';
-async function http(method, p, body){
-  const c = new AbortController(); const to = setTimeout(() => c.abort(), 8000);
+/* ---------- online ---------- */
+async function hashPw(pw){
+  if (!(window.crypto && crypto.subtle)) throw new UErr('This browser can’t open the party. Use the https link.');
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('xmas|' + pw.trim()));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function http(method, key, p, body){
+  const c = new AbortController(); const to = setTimeout(() => c.abort(), 9000);
   try {
-    const r = await fetch(url(p), {method, signal: c.signal, headers: body !== undefined ? {'Content-Type': 'application/json'} : undefined, body: body !== undefined ? JSON.stringify(body) : undefined});
-    if (!r.ok) throw new Error(r.status);
+    const r = await fetch(FIREBASE_URL.replace(/\/$/, '') + '/rooms/' + key + (p ? '/' + p : '') + '.json', {method, signal: c.signal,
+      headers: body !== undefined ? {'Content-Type': 'application/json'} : undefined, body: body !== undefined ? JSON.stringify(body) : undefined});
+    if (!r.ok) throw new Error(String(r.status));
     return method === 'GET' ? await r.json() : true;
   } finally { clearTimeout(to); }
 }
-const planOut = () => ({players: S.players, days: S.days.map(d => ({
+const planOut = p => ({days: p.days.map(d => ({
   meals: d.meals.map(m => ({name: m.name, chosen: m.chosen || '', options: m.options.map(o => ({id: o.id, text: o.text}))})),
   activities: d.activities.map(a => ({id: a.id, text: a.text}))}))});
-const picksOut = i => { const o = {}; S.days.forEach((d, di) => d.meals.forEach((m, si) => { if (m.picks[i]) o[di + '_' + si] = m.picks[i]; })); return o; };
-const scoresOut = () => { const o = {}; S.days.forEach(d => d.activities.forEach(a => { if (a.t || a.scores.some(v => v !== '' && v != null)) o[a.id] = {a: Number(a.scores[0]) || 0, b: Number(a.scores[1]) || 0, t: a.t || 0}; })); return o; };
-
+const planIn = p => ({days: arr(p.days).map(pd => ({
+  meals: arr(pd.meals).map(pm => ({name: pm.name, chosen: pm.chosen || null, options: arr(pm.options).map(o => ({id: o.id, text: o.text}))})),
+  activities: arr(pd.activities).map(a => ({id: a.id, text: a.text}))}))});
+function scoresOut(){
+  const ids = new Set(); S.plan.days.forEach(d => d.activities.forEach(a => ids.add(a.id)));
+  const o = {}; Object.keys(S.scores).forEach(aid => { if (ids.has(aid)) o[aid] = S.scores[aid]; }); return o;
+}
+function pruneOwn(pid){
+  const m = S.picks[pid]; if (!m) return false; let ch = false;
+  Object.keys(m).forEach(k => { const [d, si] = k.split('_').map(Number); const sl = S.plan.days[d] && S.plan.days[d].meals[si];
+    if (!sl || !sl.options.some(o => o.id === m[k])) { delete m[k]; ch = true; } });
+  return ch;
+}
+function touch(k, a){
+  if (k === 'picks') dirty.picks[a] = true; else if (k === 'remove') dirty.remove[a] = true; else dirty[k] = true;
+  save(); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 400);
+}
 async function flush(){
-  if (!FIREBASE_URL || !S.role) return;
+  if (!S.role || !S.key || S.locked) return;
   try {
     if (isHost()) {
-      if (dirty.plan) { await http('PUT', 'plan', planOut()); dirty.plan = false; }
-      if (dirty.scores) { await http('PUT', 'scores', scoresOut()); dirty.scores = false; }
-      for (const i of [0, 1]) if (dirty['p' + i]) { await http('PUT', 'picks/' + i, picksOut(i)); dirty['p' + i] = false; }
+      if (dirty.plan) { await http('PUT', S.key, 'plan', planOut(S.plan)); dirty.plan = false; }
+      if (dirty.scores) { await http('PUT', S.key, 'scores', scoresOut()); dirty.scores = false; }
+      for (const pid of Object.keys(dirty.picks)) { await http('PUT', S.key, 'picks/' + pid, S.picks[pid] || {}); delete dirty.picks[pid]; }
+      for (const pid of Object.keys(dirty.remove)) { await http('PUT', S.key, 'players/' + pid, null); await http('PUT', S.key, 'picks/' + pid, null); delete dirty.remove[pid]; }
     } else {
-      const k = 'p' + S.me;
-      if (dirty[k]) { await http('PUT', 'picks/' + S.me, picksOut(S.me)); dirty[k] = false; }
+      if (dirty.picks[S.pid]) { await http('PUT', S.key, 'picks/' + S.pid, S.picks[S.pid] || {}); delete dirty.picks[S.pid]; }
+      if (dirty.name) { await http('PUT', S.key, 'players/' + S.pid, {name: S.myName, t: S.joinT}); dirty.name = false; }
     }
     syncState = 'ok';
   } catch(e){ syncState = 'err'; }
   showStatus();
 }
-
-function applyPlan(p){
-  const old = S.days;
-  S.players = arr(p.players).length === 2 ? arr(p.players) : S.players;
-  S.days = arr(p.days).map((pd, d) => ({
-    meals: arr(pd.meals).map((pm, si) => {
-      const om = old[d] && old[d].meals[si];
-      const options = arr(pm.options).map(o => ({id: o.id, text: o.text}));
-      const keep = i => (om && om.picks[i] && options.some(o => o.id === om.picks[i])) ? om.picks[i] : null;
-      return {name: pm.name, chosen: pm.chosen || null, picks: [keep(0), keep(1)], options};
-    }),
-    activities: arr(pd.activities).map(a => { const oa = old[d] && old[d].activities.find(x => x.id === a.id); return {id: a.id, text: a.text, scores: oa ? oa.scores : ['', ''], t: oa ? oa.t : null}; })
-  }));
-}
-function applyPicks(i, map){
-  S.days.forEach((d, di) => d.meals.forEach((m, si) => { const id = map && map[di + '_' + si]; m.picks[i] = (id && m.options.some(o => o.id === id)) ? id : null; }));
-}
-
 async function pull(){
-  if (!FIREBASE_URL || !S.role) return;
-  const before = JSON.stringify(S);
+  if (!S.role || !S.key || S.locked) return;
+  const before = JSON.stringify([S.plan, S.players, S.picks, S.scores, S.locked, S.myName]);
   try {
-    if (!isHost()) {
-      const p = await http('GET', 'plan');
-      if (p) applyPlan(p);
-      const mine = await http('GET', 'picks/' + S.me);
-      if (!dirty['p' + S.me] && (!pulledOnce && S.days.every(d => d.meals.every(m => !m.picks[S.me])))) applyPicks(S.me, mine);
+    if (isHost()) {
+      const room = await http('GET', S.key, '');
+      if (room) {
+        S.players = room.players || {};
+        const rp = room.picks || {};
+        Object.keys(S.players).forEach(pid => { if (!dirty.picks[pid]) S.picks[pid] = rp[pid] || {}; });
+        Object.keys(S.picks).forEach(pid => { if (!S.players[pid]) delete S.picks[pid]; });
+        if (!pulledOnce && !Object.keys(S.scores).length && room.scores) S.scores = room.scores;
+      }
     } else {
-      for (const i of [0, 1]) { const mp = await http('GET', 'picks/' + i); if (!dirty['p' + i]) applyPicks(i, mp); }
-      if (!pulledOnce && !totals().some(v => v) && !S.days.some(d => d.activities.some(a => a.t))) {
-        const sc = await http('GET', 'scores');
-        if (sc) { S.days.forEach(d => d.activities.forEach(a => { const x = sc[a.id]; if (x) { a.scores = [x.a, x.b]; a.t = x.t || null; } })); }
+      const plan = await http('GET', S.key, 'plan');
+      if (!plan) { S.locked = true; showPw = false; ERR = ''; F = {}; }
+      else {
+        S.plan = planIn(plan);
+        const me = await http('GET', S.key, 'players/' + S.pid);
+        if (!me) { S = Object.assign(fresh(), {notice: 'You were removed from the party.'}); screen = 'start'; save(); render(); return; }
+        if (!dirty.name) S.myName = me.name;
+        if (!pulledOnce && !Object.keys(S.picks[S.pid] || {}).length) { const mp = await http('GET', S.key, 'picks/' + S.pid); if (mp) S.picks[S.pid] = mp; }
+        if (pruneOwn(S.pid)) touch('picks', S.pid);
       }
     }
     pulledOnce = true; syncState = 'ok';
   } catch(e){ syncState = 'err'; }
   showStatus();
-  if (JSON.stringify(S) !== before) {
+  if (JSON.stringify([S.plan, S.players, S.picks, S.scores, S.locked, S.myName]) !== before) {
     save();
     if (document.activeElement && document.activeElement.tagName === 'INPUT') pendingRender = true; else render();
   }
 }
 function showStatus(){
   const el = document.getElementById('sync'); if (!el) return;
-  el.textContent = ({off: 'Sync is off', wait: 'Connecting…', ok: 'Synced', err: 'Not synced yet. Retrying.'})[syncState];
+  el.textContent = !S.role ? '' : ({wait: 'Connecting…', ok: 'Synced', err: 'Not synced yet. Retrying.'})[syncState];
 }
 async function tick(){ await flush(); await pull(); }
-document.addEventListener('focusout', () => { if (pendingRender) { pendingRender = false; setTimeout(() => { if (!document.activeElement || document.activeElement.tagName !== 'INPUT') render(); }, 50); } });
+setInterval(tick, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-if (FIREBASE_URL) { setInterval(tick, 5000); }
+document.addEventListener('focusout', () => { if (pendingRender) { pendingRender = false; setTimeout(() => { if (!document.activeElement || document.activeElement.tagName !== 'INPUT') render(); }, 50); } });
+
+async function run(fn){
+  BUSY = true; ERR = ''; render();
+  try { await fn(); } catch(e){ ERR = e instanceof UErr ? e.message : 'Could not reach the server. Check your connection and try again.'; }
+  BUSY = false; render();
+}
+function begin(role, key, extra){
+  S = Object.assign(fresh(), {role, key}, extra); dirty = {plan: false, scores: false, name: false, picks: {}, remove: {}};
+  pulledOnce = false; syncState = 'wait'; tab = 'day0'; F = {}; screen = 'start'; save(); setTimeout(tick, 100);
+}
+async function doCreate(){
+  const pw = F.pw1 || '';
+  if (pw.trim().length < 6) throw new UErr('Use at least 6 characters.');
+  if (pw !== (F.pw2 || '')) throw new UErr('The passwords don’t match.');
+  const key = await hashPw(pw);
+  if (await http('GET', key, 'meta')) throw new UErr('That password is already used by another party. Choose a different one.');
+  const plan = defaultPlan();
+  await http('PUT', key, 'meta', {created: Date.now()});
+  await http('PUT', key, 'plan', planOut(plan));
+  begin('host', key, {pw: pw.trim(), plan});
+}
+async function doHostLogin(){
+  const pw = (F.pw || '').trim(); if (!pw) throw new UErr('Enter the password.');
+  const key = await hashPw(pw);
+  if (!(await http('GET', key, 'meta'))) throw new UErr('No party found with that password.');
+  const rp = await http('GET', key, 'plan');
+  begin('host', key, {pw, plan: rp ? planIn(rp) : defaultPlan()});
+  if (!rp) touch('plan');
+}
+async function doJoin(){
+  const pw = (F.pw || '').trim(); if (!pw) throw new UErr('Enter the password.');
+  const key = await hashPw(pw);
+  if (!(await http('GET', key, 'meta'))) throw new UErr('No party found with that password.');
+  if (S.locked) {
+    S.key = key; S.locked = false; syncState = 'wait'; dirty.name = true; F = {}; save(); setTimeout(tick, 100);
+  } else { tmpKey = key; screen = 'joinName'; F = {}; }
+}
+async function doName(){
+  const name = (F.name || '').trim(); if (!name) throw new UErr('Enter your name.');
+  const rp = await http('GET', tmpKey, 'plan'); if (!rp) throw new UErr('This party isn’t ready yet.');
+  const pid = uid(), t = Date.now();
+  await http('PUT', tmpKey, 'players/' + pid, {name, t});
+  begin('player', tmpKey, {pid, myName: name, joinT: t, plan: planIn(rp)});
+}
+async function doChangePw(){
+  const pw = (F.npw1 || '').trim();
+  if (pw.length < 6) throw new UErr('Use at least 6 characters.');
+  if (pw !== (F.npw2 || '').trim()) throw new UErr('The passwords don’t match.');
+  const key = await hashPw(pw);
+  if (key === S.key) throw new UErr('That is already the password.');
+  if (await http('GET', key, 'meta')) throw new UErr('That password is already used by another party. Choose a different one.');
+  await flush();
+  const room = await http('GET', S.key, '');
+  await http('PUT', key, '', room);
+  await http('PUT', S.key, '', null);
+  S.key = key; S.pw = pw; F = {}; showPw = true; save();
+}
 
 /* ---------- views ---------- */
-function pickerView(){
-  return `<div class="card"><h2>Who is using this phone?</h2>
-    <p class="hint">You can switch any time in Settings.</p>
-    <button class="btn gold big" data-role="host">I’m the host</button>
-    <button class="btn big" data-role="p0">I’m ${esc(pname(0))}</button>
-    <button class="btn big" data-role="p1">I’m ${esc(pname(1))}</button></div>`;
+const inp = (id, ph, type) => `<input ${type === 'password' ? 'type="password"' : 'type="text"'} data-f="${id}" placeholder="${ph}" value="${esc(F[id] || '')}" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin:6px 0">`;
+const errEl = () => ERR ? `<p class="err">${esc(ERR)}</p>` : '';
+const busyAttr = () => BUSY ? 'disabled' : '';
+
+function startView(){
+  return `<div class="card"><h2>Welcome</h2>
+    ${S.notice ? `<div class="final">${esc(S.notice)}</div>` : ''}
+    <p class="hint">Plan three days of meals and activities together.</p>
+    <button class="btn gold big" data-go="hostNew">Host a party</button>
+    <button class="btn big" data-go="join">Join a party</button></div>`;
+}
+function hostNewView(){
+  return `<div class="card"><h2>Create a party</h2>
+    <p class="hint">Choose a password. Your players use it to join.</p>
+    ${inp('pw1', 'Password', 'password')}${inp('pw2', 'Confirm password', 'password')}${errEl()}
+    <button class="btn big" data-docreate data-primary ${busyAttr()}>${BUSY ? 'Working…' : 'Create party'}</button>
+    <button class="linkbtn" data-go="hostLogin">Already created a party? Log in as host</button>
+    <button class="linkbtn" data-go="start">Back</button></div>`;
+}
+function hostLoginView(){
+  return `<div class="card"><h2>Log in as host</h2>
+    ${inp('pw', 'Party password', 'password')}${errEl()}
+    <button class="btn big" data-dologin data-primary ${busyAttr()}>${BUSY ? 'Working…' : 'Log in'}</button>
+    <button class="linkbtn" data-go="start">Back</button></div>`;
+}
+function joinView(){
+  return `<div class="card"><h2>${S.locked ? 'The password changed' : 'Join a party'}</h2>
+    <p class="hint">${S.locked ? 'Ask the host for the new password.' : 'Enter the password from the host.'}</p>
+    ${inp('pw', 'Party password', 'password')}${errEl()}
+    <button class="btn big" data-dojoin data-primary ${busyAttr()}>${BUSY ? 'Working…' : (S.locked ? 'Rejoin' : 'Continue')}</button>
+    ${S.locked ? '' : '<button class="linkbtn" data-go="start">Back</button>'}</div>`;
+}
+function joinNameView(){
+  return `<div class="card"><h2>Your name</h2>
+    <p class="hint">This is how the host will see you.</p>
+    ${inp('name', 'Name', 'text')}${errEl()}
+    <button class="btn big" data-doname data-primary ${busyAttr()}>${BUSY ? 'Working…' : 'Join party'}</button>
+    <button class="linkbtn" data-go="join">Back</button></div>`;
+}
+function confirmLeaveView(){
+  return `<div class="card"><h2>Leave this party?</h2>
+    <p class="hint">${isHost() ? 'You’ll need the password to log back in as host.' : 'You’ll need the password to join again.'}</p>
+    <button class="btn gold big" data-confirmleave>Yes, leave</button>
+    <button class="btn red big" data-cancelleave>Cancel</button></div>`;
 }
 
-function confirmView(){
-  const host = pendingRole === 'host';
-  const name = host ? 'the host' : pname(pendingRole === 'p1' ? 1 : 0);
-  return `<div class="card"><h2>Switch to ${esc(name)}?</h2>
-    <p class="hint">${host ? 'This phone will show the scores and let you edit the plan. Only the host should use this.' : 'This phone will show only ' + esc(name) + '’s picks. No scores.'}</p>
-    <button class="btn gold big" data-confirmrole>Yes, I’m ${esc(name)}</button>
-    <button class="btn red big" data-cancelrole>Cancel</button></div>`;
-}
 function playerDay(d){
-  const day = S.days[d];
+  const day = S.plan.days[d];
   const meals = day.meals.map((sl, si) => {
     const final = sl.options.find(o => o.id === sl.chosen);
+    const mine = pickOf(S.pid, d, si);
     return `<div class="card"><h2>${esc(sl.name)}</h2>
       ${final ? `<div class="final">Final choice: ${esc(final.text)}</div>` : `<p class="hint">Tap the one you want.</p>`}
-      ${sl.options.map(o => `<button class="opt ${sl.picks[S.me] === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${S.me}">${esc(o.text)}</button>`).join('') || '<div class="empty">Nothing to pick yet.</div>'}</div>`;
+      ${sl.options.map(o => `<button class="opt ${mine === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${S.pid}">${esc(o.text)}</button>`).join('') || '<div class="empty">Nothing to pick yet.</div>'}</div>`;
   }).join('');
   const acts = `<div class="card"><h2>Activities</h2>${day.activities.length ? `<ul class="pls">${day.activities.map(a => `<li>${esc(a.text)}</li>`).join('')}</ul>` : '<div class="empty">Nothing planned yet.</div>'}</div>`;
   return meals + acts;
 }
-
 function hostDay(d){
-  const day = S.days[d];
+  const day = S.plan.days[d], ps = pids();
   const meals = day.meals.map((sl, si) => `<div class="card"><h2>${esc(sl.name)}</h2>
-    <p class="hint">Vegetarian only: no meat, fish or gelatin. Tap a name to record their pick, then lock in the final meal.</p>
+    <p class="hint">Vegetarian only: no meat, fish or gelatin. ${ps.length ? 'Tap a name to record their pick, then lock in the final meal.' : 'Players’ picks appear here once they join.'}</p>
     ${sl.options.map(o => `<div class="item ${sl.chosen === o.id ? 'chosen' : ''}">
       <div class="row"><div class="title" style="flex:1">${esc(o.text)}</div><button class="ghost" data-delopt="${d}:${si}:${o.id}" aria-label="Remove">×</button></div>
       <div class="row wrapr" style="margin-top:6px">
-        ${[0, 1].map(i => `<button class="chip ${sl.picks[i] === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${i}">${esc(pname(i))}</button>`).join('')}
+        ${ps.map(pid => `<button class="chip ${pickOf(pid, d, si) === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${pid}">${esc(nameOf(pid))}</button>`).join('')}
         <button class="chip gold ${sl.chosen === o.id ? 'on' : ''}" data-lock="${d}:${si}:${o.id}">${sl.chosen === o.id ? 'Locked in' : 'Lock in'}</button></div></div>`).join('') || '<div class="empty">No options yet.</div>'}
     <div class="row" style="margin-top:12px"><input type="text" id="addopt-${d}-${si}" placeholder="Add an option"><button class="btn" data-addopt="${d}:${si}">Add</button></div></div>`).join('');
   const acts = `<div class="card"><h2>Activities</h2>
@@ -274,123 +370,133 @@ function hostDay(d){
     <div class="row" style="margin-top:12px"><input type="text" id="addact-${d}" placeholder="Add an activity"><button class="btn" data-addact="${d}">Add</button></div></div>`;
   return meals + acts;
 }
-
 function scoresView(){
-  const t = totals();
-  const order = [0, 1].sort((a, b) => t[b] - t[a]);
-  const top = t[order[0]];
-  const leaders = order.filter(i => t[i] === top);
-  let h = `<div class="card board"><h2>Totals</h2>` +
-    order.map((i, r) => `<div class="p"><div class="rank">${r + 1}</div><div class="name">${esc(pname(i))}</div><div class="pts">${t[i]}</div></div>`).join('') + `</div>`;
-  S.days.forEach((day, d) => {
-    h += `<div class="dayh">Day ${d + 1}</div><div class="card">` +
-      (day.activities.map(a => `<div class="item"><div class="row"><div class="title" style="flex:1">${esc(a.text)}</div><div class="when">${when(a.t)}</div></div>
-        <div style="margin-top:8px;display:grid;gap:6px">${[0, 1].map(i => `<div class="score"><label>${esc(pname(i))}</label><div class="stepper">
-          <button data-step="${d}:${a.id}:${i}:-1" aria-label="Minus one">−</button>
-          <input type="number" inputmode="numeric" data-score="${d}:${a.id}:${i}" value="${a.scores[i] === '' || a.scores[i] == null ? '' : a.scores[i]}" placeholder="0">
-          <button data-step="${d}:${a.id}:${i}:1" aria-label="Plus one">+</button></div></div>`).join('')}</div></div>`).join('') || '<div class="empty">No activities for this day.</div>') + `</div>`;
+  const ps = pids(), t = totals();
+  const order = ps.slice().sort((a, b) => t[b] - t[a]);
+  let h = `<div class="card board"><h2>Totals</h2>` + (order.map((p, r) => `<div class="p"><div class="rank">${r + 1}</div><div class="name">${esc(nameOf(p))}</div><div class="pts">${t[p]}</div></div>`).join('') || '<div class="empty">No players have joined yet.</div>') + `</div>`;
+  S.plan.days.forEach((day, d) => {
+    h += `<div class="dayh">Day ${d + 1}</div><div class="card">` + (day.activities.map(a => `<div class="item"><div class="row"><div class="title" style="flex:1">${esc(a.text)}</div><div class="when">${when((S.scores[a.id] || {}).t)}</div></div>
+      <div style="margin-top:8px;display:grid;gap:6px">${ps.map(p => `<div class="score"><label>${esc(nameOf(p))}</label><div class="stepper">
+        <button data-step="${a.id}:${p}:-1" aria-label="Minus one">−</button>
+        <input type="number" inputmode="numeric" data-score="${a.id}:${p}" value="${scoreOf(a.id, p)}" placeholder="0">
+        <button data-step="${a.id}:${p}:1" aria-label="Plus one">+</button></div></div>`).join('')}</div></div>`).join('') || '<div class="empty">No activities for this day.</div>') + `</div>`;
   });
-  if (S.winnerShown) {
-    h += `<div class="card winner"><h2>${leaders.length > 1 ? 'It’s a tie' : 'Winner'}</h2>
-      <div style="font:800 1.8rem var(--display)">${leaders.map(i => esc(pname(i))).join(' & ')}</div><p style="margin:6px 0 0">${top} points</p></div>
-      <button class="btn red big" data-hidewinner>Hide winner</button>`;
-  } else {
-    h += `<button class="btn gold big" data-showwinner>Reveal the winner</button>`;
+  if (ps.length) {
+    const top = t[order[0]], leaders = order.filter(p => t[p] === top);
+    if (S.winnerShown) h += `<div class="card winner"><h2>${leaders.length > 1 ? 'It’s a tie' : 'Winner'}</h2><div style="font:800 1.8rem var(--display)">${leaders.map(p => esc(nameOf(p))).join(' & ')}</div><p style="margin:6px 0 0">${top} points</p></div><button class="btn red big" data-hidewinner>Hide winner</button>`;
+    else h += `<button class="btn gold big" data-showwinner>Reveal the winner</button>`;
   }
   return h;
 }
-
 function settingsView(){
-  const who = isHost() ? 'Host' : pname(S.me);
-  let h = `<div class="card"><h2>This phone</h2><p class="hint">Using as: ${esc(who)}</p>
-    <button class="btn ${isHost() ? 'gold' : ''} big" data-role="host">Host</button>
-    <button class="btn big" data-role="p0">${esc(pname(0))}</button>
-    <button class="btn big" data-role="p1">${esc(pname(1))}</button></div>`;
-  if (isHost()) {
-    h += `<div class="card"><h2>Players</h2>${[0, 1].map(i => `<div class="row" style="margin:8px 0"><input type="text" data-player="${i}" value="${esc(S.players[i])}" placeholder="Name"></div>`).join('')}</div>
-      <div class="card"><h2>Scores</h2><p class="hint">Clears every score and the winner.</p>
-      <button class="btn red big" data-reset>${confirmReset ? 'Tap again to confirm' : 'Reset all scores'}</button></div>`;
+  if (!isHost()) {
+    return `<div class="card"><h2>Your name</h2><input type="text" data-myname maxlength="24" value="${esc(S.myName)}" placeholder="Name"></div>
+      <div class="card"><h2>This phone</h2><button class="btn red big" data-leave>Leave this party</button></div>`;
   }
-  return h;
+  const ps = pids();
+  return `<div class="card"><h2>Party password</h2>
+    <div class="final">${showPw ? esc(S.pw) : '••••••••'}</div>
+    <button class="btn big" data-togglepw>${showPw ? 'Hide' : 'Show'}</button>
+    <p class="hint" style="margin-top:10px">Change it below. Players on the old password are asked for the new one.</p>
+    ${inp('npw1', 'New password', 'password')}${inp('npw2', 'Confirm new password', 'password')}${errEl()}
+    <button class="btn gold big" data-chpw ${busyAttr()}>${BUSY ? 'Working…' : 'Change password'}</button></div>
+    <div class="card"><h2>Players</h2>${ps.map(p => `<div class="item row"><div class="title" style="flex:1">${esc(nameOf(p))}</div>
+      <button class="chip" data-rmplayer="${p}">${confirmKey === 'rm:' + p ? 'Tap again to remove' : 'Remove'}</button></div>`).join('') || '<div class="empty">No one has joined yet.</div>'}</div>
+    <div class="card"><h2>Scores</h2><p class="hint">Clears every score and the winner.</p>
+      <button class="btn red big" data-reset>${confirmKey === 'reset' ? 'Tap again to confirm' : 'Reset all scores'}</button></div>
+    <div class="card"><h2>This phone</h2><button class="btn red big" data-leave>Leave this party</button></div>`;
 }
 
 function render(){
-  const nav = document.getElementById('tabs'), v = document.getElementById('view');
-  const pill = document.getElementById('pill');
-  if (!S.role) {
-    nav.style.display = 'none'; pill.textContent = ''; v.innerHTML = pendingRole ? confirmView() : pickerView(); document.getElementById('foot').textContent = ''; return;
+  const nav = document.getElementById('tabs'), v = document.getElementById('view'), pill = document.getElementById('pill'), foot = document.getElementById('foot');
+  if (!S.role || S.locked) {
+    nav.style.display = 'none'; pill.textContent = ''; foot.textContent = '';
+    if (S.locked) screen = 'join';
+    v.innerHTML = ({start: startView, hostNew: hostNewView, hostLogin: hostLoginView, join: joinView, joinName: joinNameView})[screen]();
+    showStatus(); return;
   }
   nav.style.display = 'flex';
-  pill.textContent = isHost() ? 'Hosting' : 'Playing as ' + pname(S.me);
-  const items = [...S.days.map((_, i) => ['day' + i, 'Day ' + (i + 1)])];
+  pill.textContent = isHost() ? 'Hosting' : 'Playing as ' + (S.myName || 'you');
+  const items = S.plan.days.map((_, i) => ['day' + i, 'Day ' + (i + 1)]);
   if (isHost()) items.push(['scores', 'Scores']);
   items.push(['settings', 'Settings']);
   if (!items.some(x => x[0] === tab)) tab = 'day0';
   nav.innerHTML = items.map(([k, l]) => `<button class="single ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
-  if (pendingRole) v.innerHTML = confirmView();
+  if (pendingLeave) v.innerHTML = confirmLeaveView();
   else if (tab === 'scores') v.innerHTML = scoresView();
   else if (tab === 'settings') v.innerHTML = settingsView();
   else { const d = +tab.slice(3); v.innerHTML = isHost() ? hostDay(d) : playerDay(d); }
-  document.getElementById('foot').textContent = isHost() ? 'Scores stay on this phone only.' : '';
+  foot.textContent = isHost() ? 'Players never see scores.' : '';
   showStatus();
 }
 
 /* ---------- actions ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
   const ds = b.dataset;
-  if (ds.tab) { tab = ds.tab; confirmReset = false; render(); document.getElementById('scroll').scrollTop = 0; return; }
-  if (ds.role) {
-    const cur = S.role ? (isHost() ? 'host' : 'p' + S.me) : null;
-    if (ds.role === cur) return;
-    pendingRole = ds.role; render(); return;
-  } else if (ds.cancelrole != null) { pendingRole = null; render(); return; }
-  else if (ds.confirmrole != null) {
-    S.role = pendingRole === 'host' ? 'host' : 'player';
-    if (S.role === 'player') S.me = pendingRole === 'p1' ? 1 : 0; else { touch('plan'); touch('scores'); }
-    pendingRole = null; tab = 'day0'; confirmReset = false; pulledOnce = false;
-    setTimeout(tick, 100);
-  } else if (ds.pick) {
-    const [d, si, id, i] = ds.pick.split(':'); const sl = S.days[+d].meals[+si];
-    sl.picks[+i] = sl.picks[+i] === id ? null : id; touch('p' + i);
+  if (ds.go) { screen = ds.go; ERR = ''; if (ds.go === 'start') { F = {}; S.notice = ''; } render(); return; }
+  if (ds.docreate != null) { run(doCreate); return; }
+  if (ds.dologin != null) { run(doHostLogin); return; }
+  if (ds.dojoin != null) { run(doJoin); return; }
+  if (ds.doname != null) { run(doName); return; }
+  if (ds.chpw != null) { run(doChangePw); return; }
+  if (ds.tab) { tab = ds.tab; confirmKey = ''; ERR = ''; render(); document.getElementById('scroll').scrollTop = 0; return; }
+  if (ds.leave != null) { pendingLeave = true; render(); return; }
+  if (ds.cancelleave != null) { pendingLeave = false; render(); return; }
+  if (ds.confirmleave != null) { pendingLeave = false; S = fresh(); dirty = {plan: false, scores: false, name: false, picks: {}, remove: {}}; screen = 'start'; F = {}; save(); render(); return; }
+  if (ds.togglepw != null) { showPw = !showPw; render(); return; }
+  if (ds.pick) {
+    const [d, si, id, pid] = ds.pick.split(':'); const k = sk(d, si);
+    S.picks[pid] = S.picks[pid] || {};
+    if (S.picks[pid][k] === id) delete S.picks[pid][k]; else S.picks[pid][k] = id;
+    touch('picks', pid);
   } else if (ds.lock) {
-    const [d, si, id] = ds.lock.split(':'); const sl = S.days[+d].meals[+si];
+    const [d, si, id] = ds.lock.split(':'); const sl = S.plan.days[+d].meals[+si];
     sl.chosen = sl.chosen === id ? null : id; touch('plan');
   } else if (ds.delopt) {
-    const [d, si, id] = ds.delopt.split(':'); const sl = S.days[+d].meals[+si];
-    sl.options = sl.options.filter(o => o.id !== id);
-    sl.picks = sl.picks.map(p => p === id ? null : p); if (sl.chosen === id) sl.chosen = null; touch('plan'); touch('p0'); touch('p1');
+    const [d, si, id] = ds.delopt.split(':'); const sl = S.plan.days[+d].meals[+si];
+    sl.options = sl.options.filter(o => o.id !== id); if (sl.chosen === id) sl.chosen = null;
+    Object.keys(S.picks).forEach(pid => { if (S.picks[pid][sk(d, si)] === id) { delete S.picks[pid][sk(d, si)]; touch('picks', pid); } });
+    touch('plan');
   } else if (ds.addopt) {
     const [d, si] = ds.addopt.split(':'); const el = document.getElementById(`addopt-${d}-${si}`);
     const text = el.value.trim(); if (!text) return;
-    S.days[+d].meals[+si].options.push({id: uid(), text}); touch('plan');
+    S.plan.days[+d].meals[+si].options.push({id: uid(), text}); touch('plan');
   } else if (ds.addact != null) {
     const el = document.getElementById('addact-' + ds.addact); const text = el.value.trim(); if (!text) return;
-    S.days[+ds.addact].activities.push({id: uid(), text, scores: ['', ''], t: null}); touch('plan');
+    S.plan.days[+ds.addact].activities.push({id: uid(), text}); touch('plan');
   } else if (ds.delact) {
-    const [d, id] = ds.delact.split(':'); S.days[+d].activities = S.days[+d].activities.filter(a => a.id !== id); touch('plan'); touch('scores');
+    const [d, id] = ds.delact.split(':'); S.plan.days[+d].activities = S.plan.days[+d].activities.filter(a => a.id !== id);
+    delete S.scores[id]; touch('plan'); touch('scores');
   } else if (ds.step) {
-    const [d, id, i, n] = ds.step.split(':'); const a = S.days[+d].activities.find(x => x.id === id);
-    a.scores[+i] = (Number(a.scores[+i]) || 0) + Number(n); a.t = Date.now(); touch('scores');
-  } else if (ds.showwinner != null) { S.winnerShown = true; }
-  else if (ds.hidewinner != null) { S.winnerShown = false; }
+    const [aid, pid, n] = ds.step.split(':');
+    const s = S.scores[aid] = S.scores[aid] || {v: {}, t: 0};
+    s.v = s.v || {}; s.v[pid] = (Number(s.v[pid]) || 0) + Number(n); s.t = Date.now(); touch('scores');
+  } else if (ds.rmplayer) {
+    if (confirmKey !== 'rm:' + ds.rmplayer) { confirmKey = 'rm:' + ds.rmplayer; render(); return; }
+    delete S.players[ds.rmplayer]; delete S.picks[ds.rmplayer]; confirmKey = ''; touch('remove', ds.rmplayer);
+  } else if (ds.showwinner != null) { S.winnerShown = true; save(); }
+  else if (ds.hidewinner != null) { S.winnerShown = false; save(); }
   else if (ds.reset != null) {
-    if (!confirmReset) { confirmReset = true; render(); return; }
-    S.days.forEach(d => d.activities.forEach(a => { a.scores = ['', '']; a.t = null; })); S.winnerShown = false; confirmReset = false; touch('scores');
+    if (confirmKey !== 'reset') { confirmKey = 'reset'; render(); return; }
+    S.scores = {}; S.winnerShown = false; confirmKey = ''; touch('scores');
   } else return;
   save(); render();
 });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.player != null) { S.players[+t.dataset.player] = t.value; touch('plan'); }
+  if (t.dataset.f) F[t.dataset.f] = t.value;
+  else if (t.dataset.myname != null) { S.myName = t.value; touch('name'); }
   else if (t.dataset.score) {
-    const [d, id, i] = t.dataset.score.split(':'); const a = S.days[+d].activities.find(x => x.id === id);
-    a.scores[+i] = t.value; a.t = Date.now(); touch('scores');
+    const [aid, pid] = t.dataset.score.split(':'); const s = S.scores[aid] = S.scores[aid] || {v: {}, t: 0};
+    s.v = s.v || {}; s.v[pid] = t.value === '' ? 0 : Number(t.value); s.t = Date.now(); touch('scores');
   }
 });
 document.addEventListener('change', e => { if (e.target.dataset.score) render(); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.type === 'text' && e.target.id) { const btn = e.target.closest('.row') && e.target.closest('.row').querySelector('button'); if (btn) btn.click(); }
+  if (e.key !== 'Enter' || !e.target.matches('input')) return;
+  if (e.target.dataset.f) { const p = document.querySelector('[data-primary]'); if (p) p.click(); }
+  else if (e.target.id) { const btn = e.target.closest('.row') && e.target.closest('.row').querySelector('button'); if (btn) btn.click(); }
 });
 
 /* ---------- App icon (drawn at runtime, used for home screen + favicon) ---------- */
@@ -450,6 +556,7 @@ try {
   l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], {type:'application/manifest+json'}));
   document.head.appendChild(l);
 } catch(e){}
+if (S.role && !S.plan) S = fresh();
 render();
 tick();
 </script>
