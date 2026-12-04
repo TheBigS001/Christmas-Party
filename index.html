@@ -34,7 +34,7 @@ body{
 body::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23f6e9c8'%3E%3Ccircle cx='12' cy='20' r='1.2'/%3E%3Ccircle cx='96' cy='44' r='1'/%3E%3Ccircle cx='140' cy='12' r='1.4'/%3E%3Ccircle cx='52' cy='88' r='1'/%3E%3Ccircle cx='124' cy='110' r='1.2'/%3E%3Ccircle cx='28' cy='142' r='1.4'/%3E%3Ccircle cx='84' cy='150' r='1'/%3E%3C/g%3E%3C/svg%3E")}
 input{-webkit-user-select:text;user-select:text}
-.scroll{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:env(safe-area-inset-top) 0 20px}
+.scroll{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:env(safe-area-inset-top) 0 12px}
 header{text-align:center;padding:14px 16px 0}
 header h1{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:0;color:var(--gold-soft);letter-spacing:.02em}
 .wrap{max-width:560px;margin:0 auto;padding:0 14px}
@@ -44,11 +44,11 @@ header h1{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:0;
 body.welcome header{display:none}
 
 /* navigation */
-.tabs{position:relative;flex:none;display:flex;gap:2px;padding:4px 6px calc(4px + env(safe-area-inset-bottom));background:#2a060e;border-top:1px solid rgba(230,207,154,.28);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs{flex:none;display:flex;gap:0;padding:3px 4px calc(env(safe-area-inset-bottom)*.5 + 3px);background:#2e0710;box-shadow:0 -1px 0 rgba(230,207,154,.14);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{position:relative;flex:1 0 auto;min-width:58px;min-height:48px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:rgba(246,236,210,.62);font:700 .78rem var(--body);white-space:nowrap;transition:color .2s,background .2s}
-.tabs button.on{color:#fff;background:rgba(230,207,154,.12)}
-.tabs button.on::after{content:"";position:absolute;left:30%;right:30%;top:0;height:2px;border-radius:2px;background:var(--gold-soft)}
+.tabs button{flex:1 0 auto;min-width:54px;min-height:46px;padding:4px 6px;border:0;border-radius:8px;background:transparent;color:rgba(246,236,210,.55);font:700 .66rem/1 var(--body);letter-spacing:.02em;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:color .2s}
+.tabs button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--gold-soft)}
 #view.enter{animation:viewin .22s ease}
 
 /* surfaces */
@@ -678,6 +678,17 @@ function settingsView(){
     <div class="card"><h2>This phone</h2><button class="btn red big" data-leave>Leave this party</button></div>`;
 }
 
+const TAB_ICONS = {
+  home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
+  day: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  shop: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 016 0"/>',
+  budget: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5"/>',
+  scores: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  suggest: '<path d="M4 5h16v11H9l-5 4z"/>',
+  games: '<rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/>',
+  settings: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
+};
+const tabIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[k.startsWith('day') ? 'day' : k] || ''}</svg>`;
 function render(){
   const nav = document.getElementById('tabs'), v = document.getElementById('view'), pill = document.getElementById('pill'), foot = document.getElementById('foot'), cnt = document.getElementById('count');
   if (!S.role || S.locked) {
@@ -694,15 +705,16 @@ function render(){
   if (isHost()) items.push(['home', 'Home']);
   S.plan.days.forEach((_, i) => items.push(['day' + i, 'Day ' + (i + 1)]));
   if (isHost()) items.push(['shop', 'Shop'], ['budget', 'Budget'], ['scores', 'Scores']); else items.push(['suggest', 'Suggest']);
-  items.push(['settings', 'Settings']);
+  items.push(['games', 'Games'], ['settings', 'Settings']);
   if (!items.some(x => x[0] === tab)) tab = isHost() ? 'home' : 'day0';
-  nav.innerHTML = items.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
+  nav.innerHTML = items.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}" aria-label="${l}">${tabIcon(k)}<span>${l}</span></button>`).join('');
   if (pendingLeave) v.innerHTML = confirmLeaveView();
   else if (tab === 'home') v.innerHTML = hostHome();
   else if (tab === 'shop') v.innerHTML = shopView();
   else if (tab === 'budget') v.innerHTML = budgetView();
   else if (tab === 'scores') v.innerHTML = scoresView();
   else if (tab === 'suggest') v.innerHTML = suggestView();
+  else if (tab === 'games') v.innerHTML = gamesView();
   else if (tab === 'settings') v.innerHTML = settingsView();
   else { const d = +tab.slice(3); v.innerHTML = isHost() ? hostDay(d) : playerDay(d); }
   foot.textContent = isHost() ? 'Players never see scores or your checklist.' : '';
@@ -902,6 +914,123 @@ try {
 if (S.role && !S.plan) S = fresh();
 render();
 tick();
+
+/* ================= GAMES CENTRE (Family Quiz) ================= */
+const GBANK = `General knowledge|How many sides does a hexagon have?|6
+General knowledge|What is the largest planet in our solar system?|Jupiter|Mars,Jupiter,Saturn,Venus
+General knowledge|How many days are in a leap year?|366
+Geography|What is the capital of France?|Paris|Paris,Lyon,Nice,Lille
+Geography|Which is the longest river in the UK?|Severn|Thames,Severn,Trent,Tyne
+Geography|Which continent is Egypt in?|Africa
+Science|What gas do plants take in from the air?|Carbon dioxide|Oxygen,Carbon dioxide,Nitrogen,Helium
+Science|How many legs does a spider have?|8
+Science|What is H2O more commonly called?|Water
+History|In which century did the Great Fire of London happen?|17th|15th,16th,17th,18th
+History|Which ancient people built the pyramids at Giza?|Egyptians
+Christmas|Which reindeer has a famously red nose?|Rudolph
+Christmas|On what date is Christmas Day?|25 December
+Christmas|What do people traditionally kiss under at Christmas?|Mistletoe|Holly,Ivy,Mistletoe,Tinsel
+Food|Which country is pizza originally from?|Italy|Italy,France,Spain,Greece
+Food|Paneer is a type of what?|Cheese|Bread,Cheese,Rice,Lentil
+Food|What is the main ingredient in hummus?|Chickpeas|Chickpeas,Potato,Rice,Beans
+Sport|How many players are in a football team on the pitch?|11
+Sport|In which sport do you score a try?|Rugby|Rugby,Tennis,Golf,Cricket
+Film and TV|Which film features a toy cowboy called Woody?|Toy Story
+Film and TV|What colour is Shrek?|Green|Green,Blue,Red,Yellow`.split('\n').map((l, i) => { const [c, q, a, o] = l.split('|'); return {id: 'b' + i, c, q, a, o: o ? o.split(',') : null}; });
+const GCATS = ['General knowledge','Geography','Science','History','Christmas','Food','Sport','Film and TV','Family trivia'];
+const GGAMES = [['Family Quiz','Multiple choice and typed answers.','2 players · 10 min · Easy',true],['Word Scramble','Unscramble the word first.','2 players · 10 min · Medium',false],['Charades','Act it out. You judge.','2 players · 15 min · Easy',false],['Treasure Hunt','Follow your clues around the house.','2 players · 20 min · Medium',false],['Higher or Lower','Guess which number is bigger.','2 players · 5 min · Easy',false],['Pictionary','Draw on paper, guess aloud.','2 players · 15 min · Easy',false]];
+let G = {view: '', sess: null, ans: {}, mine: {}, cfg: {cats: ['General knowledge','Christmas','Food'], n: 6}, err: '', busy: false};
+const gNorm = x => String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+async function gDo(fn){ G.busy = true; G.err = ''; render(); try { await fn(); } catch(e){ G.err = 'Could not reach the server. Try again.'; } G.busy = false; render(); }
+async function gTick(){
+  if (!S.role || !S.key || S.locked || tab !== 'games') return;
+  try {
+    const before = JSON.stringify([G.sess, G.ans, G.mine]);
+    G.sess = await http('GET', S.key, 'games/quiz');
+    if (isHost()) G.ans = (await http('GET', S.key, 'games/quizans')) || {}; else G.mine = (await http('GET', S.key, 'games/quizans/' + S.pid)) || {};
+    if (JSON.stringify([G.sess, G.ans, G.mine]) !== before && !(document.activeElement && document.activeElement.tagName === 'INPUT')) render();
+  } catch(e){}
+}
+setInterval(gTick, 3000);
+const gQs = () => arr((G.sess || {}).qs);
+function gTiles(){
+  return `<div class="card"><h2>Games</h2><p class="hint">Played together on your phones. Mum and Dad play; the host runs the game.</p>` +
+    GGAMES.map(([n, d, m, on]) => `<div class="item"><div class="title">${n}</div><div class="hint" style="margin:2px 0">${d}</div><div class="when">${m}</div>` +
+      (on ? `<button class="btn big" data-gopen="quiz">${G.sess ? (isHost() ? 'Open' : 'Join') : (isHost() ? 'Set up' : 'Open')}</button>` : `<button class="btn big" disabled>Coming soon</button>`) + `</div>`).join('') + `</div>`;
+}
+function gHostSetup(){
+  const mine = (S.gcustom || []).length;
+  return `<div class="card"><h2>Quiz setup</h2><p class="hint">Choose categories and how many questions.</p>
+    <div class="row wrapr">${GCATS.map(c => `<button class="chip ${G.cfg.cats.includes(c) ? 'on' : ''}" data-gcat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="score" style="margin-top:12px"><label>Questions</label><div class="stepper"><button data-gn="-1" aria-label="Fewer">−</button><input type="number" value="${G.cfg.n}" readonly><button data-gn="1" aria-label="More">+</button></div></div>
+    ${G.err ? `<p class="err">${esc(G.err)}</p>` : ''}<button class="btn gold big" data-gnew ${G.busy ? 'disabled' : ''}>Create quiz</button></div>
+    <div class="card"><h2>Your own questions</h2><p class="hint">Added to “Family trivia”. Add options separated by commas for multiple choice, or leave blank for a typed answer. ${mine} saved.</p>
+    <input type="text" id="gq" placeholder="Question" maxlength="120" style="margin:6px 0"><input type="text" id="ga" placeholder="Correct answer" maxlength="60" style="margin:6px 0"><input type="text" id="go" placeholder="Options, e.g. Red, Blue, Green (optional)" maxlength="120" style="margin:6px 0">
+    <button class="btn big" data-gaddq>Save question</button></div>`;
+}
+function gQuiz(){
+  const ss = G.sess, h = isHost(), back = `<button class="linkbtn" data-gopen="">Back to games</button>`;
+  if (!ss) return h ? gHostSetup() + back : `<div class="card"><h2>Family Quiz</h2><div class="empty">Waiting for the host to create a quiz.</div></div>` + back;
+  const qs = gQs(), i = +ss.idx || 0, q = qs[i], ps = pids(), res = ss.res || {};
+  const ctl = (label, d) => `<button class="btn gold big" ${d} ${G.busy ? 'disabled' : ''}>${label}</button>`;
+  const score = `<div class="card board"><h2>Scores</h2>${ps.map(p => `<div class="p"><div class="name">${esc(nameOf(p))}</div><div class="pts">${res[p] || 0}</div></div>`).join('')}</div>`;
+  let body = '';
+  if (ss.state === 'lobby') {
+    body = `<div class="card"><h2>Lobby</h2><p class="hint">${qs.length} questions ready.</p>${ps.map(p => `<div class="item title">${esc(nameOf(p))} is in</div>`).join('') || '<div class="empty">Nobody has joined the party yet.</div>'}${h ? ctl('Start quiz', 'data-gstart') : '<div class="empty">Waiting for the host to start.</div>'}</div>`;
+  } else if (ss.state === 'q' && q) {
+    const done = h ? ps.map(p => `<div class="item"><span class="title">${esc(nameOf(p))}</span> <span class="when">${(G.ans[p] || {})[q.id] != null ? 'answered' : 'thinking'}</span></div>`).join('') : '';
+    const my = G.mine[q.id];
+    const input = h ? '' : (my != null ? `<div class="final">Answer locked in: ${esc(my)}</div>` :
+      (q.o ? arr(q.o).map(o => `<button class="opt" data-gsub="${esc(o)}">${esc(o)}</button>`).join('') : `<input type="text" id="gtxt" maxlength="60" placeholder="Your answer"><button class="btn big" data-gsubtxt>Lock in</button>`));
+    body = `<div class="card"><div class="when">Question ${i + 1} of ${qs.length}</div><h2 style="font-size:1.3rem">${esc(q.q)}</h2>${input}${done}${h ? ctl('Reveal answer', 'data-greveal') : ''}</div>`;
+  } else if (ss.state === 'rev' && q) {
+    const r = (ss.rv || {})[q.id] || {}, pr = r.p || {};
+    body = `<div class="card"><div class="when">Question ${i + 1} of ${qs.length}</div><h2 style="font-size:1.3rem">${esc(q.q)}</h2><div class="final">Answer: ${esc(r.a || '')}</div>` +
+      ps.map(p => `<div class="item"><span class="title">${esc(nameOf(p))}</span>: ${esc((pr[p] || {}).a || 'no answer')} ${(pr[p] || {}).ok ? '✓' : '✗'}</div>`).join('') +
+      (h ? ctl(i + 1 < qs.length ? 'Next question' : 'Show results', 'data-gnext') : '') + `</div>`;
+  } else {
+    const order = ps.slice().sort((a, b) => (res[b] || 0) - (res[a] || 0)), top = res[order[0]] || 0, tie = order.filter(p => (res[p] || 0) === top).length > 1;
+    body = `<div class="card winner"><h2>${tie ? 'It’s a tie' : 'Quiz champion'}</h2>${tie ? '' : `<div style="font:800 1.8rem var(--display)">${esc(nameOf(order[0] || ''))}</div>`}</div>` + (h ? ctl('Finish quiz', 'data-gend') : '');
+  }
+  return `<div class="dayh">Family Quiz</div>` + body + (ss.state !== 'lobby' ? score : '') + (G.err ? `<p class="err">${esc(G.err)}</p>` : '') + back;
+}
+function gamesView(){ if (G.view === 'quiz') return gQuiz(); return gTiles(); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const ds = b.dataset;
+  if (ds.gopen != null) { G.view = ds.gopen; G.err = ''; render(); gTick(); return; }
+  if (ds.gcat) { const c = ds.gcat, a = G.cfg.cats; a.includes(c) ? a.splice(a.indexOf(c), 1) : a.push(c); render(); return; }
+  if (ds.gn) { G.cfg.n = Math.max(1, Math.min(20, G.cfg.n + Number(ds.gn))); render(); return; }
+  if (ds.gaddq != null) {
+    const q = document.getElementById('gq').value.trim(), a = document.getElementById('ga').value.trim(), o = document.getElementById('go').value.split(',').map(x => x.trim()).filter(Boolean);
+    if (!q || !a) { G.err = 'Add a question and its answer.'; render(); return; }
+    if (o.length && !o.some(x => gNorm(x) === gNorm(a))) o.push(a);
+    (S.gcustom = S.gcustom || []).push({id: 'c' + uid(), c: 'Family trivia', q, a, o: o.length ? o : null}); G.err = ''; save(); render(); return;
+  }
+  if (ds.gnew != null) gDo(async () => {
+    const pool = GBANK.concat(S.gcustom || []).filter(q => G.cfg.cats.includes(q.c)).sort(() => Math.random() - .5).slice(0, G.cfg.n);
+    if (!pool.length) { G.err = 'Pick a category that has questions.'; return; }
+    S.gkey = {}; pool.forEach((q, i) => S.gkey['q' + i] = q.a); save();
+    await http('PUT', S.key, 'games/quizans', null);
+    await http('PUT', S.key, 'games/quiz', {id: uid(), state: 'lobby', idx: 0, qs: pool.map((q, i) => ({id: 'q' + i, q: q.q, o: q.o}))});
+    G.ans = {}; G.sess = await http('GET', S.key, 'games/quiz');
+  });
+  else if (ds.gstart != null) gDo(async () => { G.sess.state = 'q'; await http('PUT', S.key, 'games/quiz', G.sess); });
+  else if (ds.greveal != null) gDo(async () => {
+    const ss = G.sess, q = gQs()[+ss.idx || 0]; if ((ss.rv || {})[q.id]) return;
+    const ans = (await http('GET', S.key, 'games/quizans')) || {}, correct = (S.gkey || {})[q.id], res = ss.res || {}, p = {};
+    pids().forEach(pid => { const a = (ans[pid] || {})[q.id], ok = a != null && gNorm(a) === gNorm(correct); p[pid] = {a: a == null ? '' : a, ok}; if (ok) res[pid] = (res[pid] || 0) + 1; });
+    ss.rv = Object.assign(ss.rv || {}, {[q.id]: {a: correct, p}}); ss.res = res; ss.state = 'rev'; await http('PUT', S.key, 'games/quiz', ss);
+  });
+  else if (ds.gnext != null) gDo(async () => { const ss = G.sess; if ((+ss.idx || 0) + 1 < gQs().length) { ss.idx = (+ss.idx || 0) + 1; ss.state = 'q'; } else ss.state = 'done'; await http('PUT', S.key, 'games/quiz', ss); });
+  else if (ds.gend != null) gDo(async () => { await http('PUT', S.key, 'games/quiz', null); await http('PUT', S.key, 'games/quizans', null); S.gkey = {}; save(); G.sess = null; G.ans = {}; G.mine = {}; });
+  else if (ds.gsub != null || ds.gsubtxt != null) {
+    const q = gQs()[+(G.sess || {}).idx || 0]; if (!q || G.mine[q.id] != null) return;
+    const val = ds.gsub != null ? ds.gsub : (document.getElementById('gtxt').value || '').trim(); if (!val) return;
+    G.mine[q.id] = val; render();
+    http('PUT', S.key, 'games/quizans/' + S.pid + '/' + q.id, val).catch(() => { delete G.mine[q.id]; G.err = 'Answer not sent. Try again.'; render(); });
+  }
+});
 </script>
 </body>
 </html>
