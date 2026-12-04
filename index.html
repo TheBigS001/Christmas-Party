@@ -32,9 +32,8 @@ body{
 header{text-align:center;padding:18px 18px 4px}
 header h1{font-family:var(--display);font-weight:800;font-size:1.7rem;margin:0;color:var(--gold-soft);letter-spacing:.01em;text-shadow:0 2px 0 var(--red-dark)}
 .wrap{max-width:640px;margin:0 auto;padding:0 12px}
-.tabs{flex:none;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#5e0a16,#3b0610);border-top:3px solid var(--gold)}
-.tabs button{flex:1;min-height:52px;padding:6px 2px;border-radius:14px;border:0;background:transparent;color:var(--gold-soft);font:800 .8rem var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.tabs button .ic{font-size:1.3rem;line-height:1}
+.tabs{flex:none;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(#5e0a16,#3b0610);border-top:3px solid var(--gold);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tabs button{flex:1 0 auto;min-width:62px;min-height:52px;padding:6px 10px;border-radius:14px;border:0;background:transparent;color:var(--gold-soft);font:800 .85rem var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap}
 .tabs button.on{background:var(--gold);color:var(--red-dark)}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper button{width:46px;height:46px;border-radius:12px;border:2px solid var(--green);background:#fff;color:var(--green-deep);font:800 1.4rem var(--body);padding:0}
@@ -47,8 +46,8 @@ input{-webkit-user-select:text;user-select:text}
 .card h3{margin:0 0 6px;font-size:1rem;color:var(--green-deep)}
 .row{display:flex;gap:8px;align-items:center}
 .row.wrapr{flex-wrap:wrap}
-input[type=text],input[type=number]{width:100%;min-height:48px;padding:11px 12px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
-input:focus{outline:3px solid var(--green);outline-offset:1px}
+input[type=text],input[type=number],input[type=date],select{width:100%;min-height:48px;padding:11px 12px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
+input:focus,select:focus{outline:3px solid var(--green);outline-offset:1px}
 button.btn{min-height:48px;padding:11px 18px;border-radius:12px;border:0;background:var(--green);color:#fff;font:800 .95rem var(--body);box-shadow:0 3px 0 var(--green-deep);cursor:pointer;white-space:nowrap}
 button.btn.red{background:var(--red);box-shadow:0 3px 0 var(--red-dark)}
 button.btn.gold{background:var(--gold);color:var(--red-dark);box-shadow:0 3px 0 #a67c1c}
@@ -75,7 +74,9 @@ button.ghost{background:none;border:0;color:var(--red);font:800 1.2rem var(--bod
 .note{font-size:.8rem;opacity:.85;text-align:center;margin:18px 0}
 @media (prefers-reduced-motion:no-preference){.winner{animation:pop .5s ease}@keyframes pop{from{transform:scale(.92);opacity:0}}}
 
+.pillrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .pill{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:999px;border:2px solid var(--gold);color:var(--gold-soft);font:800 .8rem var(--body)}
+.pill:empty{display:none}
 .chip.gold.on{background:var(--gold);border-color:#a67c1c;color:var(--red-dark)}
 .opt{display:block;width:100%;text-align:left;min-height:52px;margin:8px 0 0;padding:12px 14px;border-radius:14px;border:2px solid #cdb36a;background:#fff;color:var(--ink);font:800 1rem var(--body);cursor:pointer}
 .opt.on{background:var(--green);border-color:var(--green-deep);color:#fff}
@@ -84,22 +85,43 @@ button.ghost{background:none;border:0;color:var(--red);font:800 1.2rem var(--bod
 .big{display:block;width:100%;min-height:64px;margin:10px 0;font-size:1.15rem}
 .when{font-size:.75rem;color:#7a5a5f;font-weight:700}
 .dayh{font:800 1.05rem var(--display);color:var(--gold-soft);margin:18px 4px 0}
-.tabs button.single{font-size:.9rem}
 .pls li{padding:8px 0;font-weight:800}
 .pls{margin:0;padding-left:20px}
 
 .err{color:#b3121f;font-weight:800;margin:6px 0}
 .linkbtn{display:block;width:100%;background:none;border:0;color:var(--red);font:800 .95rem var(--body);padding:14px 8px;text-decoration:underline;cursor:pointer}
-input[type=time]{min-height:48px;padding:10px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
 .sched{display:flex;gap:8px;align-items:center;padding:6px 0}
 .sched .t{min-width:62px;font:800 1.05rem var(--display);color:var(--red)}
+input[type=time]{min-height:48px;padding:10px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
 input[type=password]{width:100%;min-height:48px;padding:11px 12px;border-radius:12px;border:2px solid #d9c48a;background:#fff;font:700 1rem var(--body);color:var(--ink)}
 button:disabled{opacity:.6}
+
+.theme{font:800 .95rem var(--display);color:var(--gold-soft);text-align:center;margin:10px 0 0}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;background:#eee1b8;color:var(--ink);font:800 .75rem var(--body)}
+.tag.ok{background:var(--green);color:#fff}
+.tag.warn{background:#f3d3d6;color:var(--red-dark)}
+.dayh2{font:800 .95rem var(--display);color:var(--green-deep);margin:14px 0 4px}
+.vrow{padding:6px 0}
+.vrow .vt{font-weight:800;font-size:.9rem;margin-bottom:4px}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--green);display:grid;place-items:center;flex:none;font-weight:800;color:#fff}
+.box.on{background:var(--green)}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0}
+.chkb{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:2px dashed #e5d29b;min-height:52px;padding:10px 0;font:800 1rem var(--body);color:var(--ink);cursor:pointer}
+.chkb:first-of-type{border-top:0}
+.chkb.done .tx{text-decoration:line-through;opacity:.55}
+.chkb small{display:block;font-weight:700;color:#7a5a5f;font-size:.75rem}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:2px dashed #e5d29b;font-weight:800}
+.srow:first-of-type{border-top:0}
+.srow b{font:800 1.15rem var(--display);color:var(--red)}
+.srow b.bad{color:#b3121f}
+.srow b.good{color:var(--green)}
+.prog{height:10px;border-radius:999px;background:#eadcae;overflow:hidden;margin:6px 0 10px}
+.prog i{display:block;height:100%;background:var(--green)}
 </style>
 </head>
 <body>
 <div class="scroll" id="scroll">
-<header><h1 id="title">Christmas</h1><span class="pill" id="pill"></span></header>
+<header><h1 id="title">Christmas</h1><div class="pillrow"><span class="pill" id="pill"></span><span class="pill" id="count"></span></div></header>
 <div class="wrap">
   <main id="view"></main>
   <p class="note" id="foot"></p>
@@ -112,24 +134,37 @@ button:disabled{opacity:.6}
 const FIREBASE_URL = 'https://christmas-party-1e21c-default-rtdb.europe-west1.firebasedatabase.app';
 const KEY = 'xmas-party-v5';
 const SLOTS = ['Breakfast', 'Lunch', 'Dinner'];
+const THEMES = ['Family fun', 'Competition day', 'Grand finale'];
+const CATS = ['Quiz', 'Baking', 'Games', 'Outdoors', 'Creative', 'Other'];
+const EXPECT = 2; // Mum and Dad
 const uid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
-const MEALS = [
-  [['Pancakes with berries','Veggie full English','Pastries and fruit'],['Veggie sushi','Veggie burgers','Falafel wraps'],['Veggie pasta night','Paneer curry feast','Halloumi and chips']],
-  [['Eggs on toast','Croissants and coffee','Porridge bar'],['Margherita pizza','Veggie ramen with egg','Cheese sandwiches and tomato soup'],['Veggie tapas','Chips with mushy peas and halloumi','Nut roast dinner']],
-  [['Waffles','Bagels with cream cheese','Granola and yoghurt'],['Bean burritos','Veggie noodle bar','Jacket potatoes with cheese and beans'],['Veggie Christmas dinner','Veggie dim sum','Home-cooked veggie feast']]
-];
-const ACTS = [['Bowling','Mini golf','Quiz night'],['Escape room','Karaoke','Cooking challenge'],['Board game tournament','Treasure hunt','Film night']];
 
-const defaultPlan = () => ({days: MEALS.map((ms, d) => ({
-  meals: SLOTS.map((name, s) => ({name, chosen: null, options: ms[s].map(text => ({id: uid(), text}))})),
-  activities: ACTS[d].map(text => ({id: uid(), text})), schedule: []}))});
-const fresh = () => ({role: null, key: null, pw: '', pid: null, myName: '', joinT: 0, plan: null, players: {}, picks: {}, scores: {}, winnerShown: false, locked: false, notice: ''});
+// 'Name|ingredients|estimated cost for all three (£)'
+const MEALS = [
+  [['Pancakes with berries|flour, eggs, milk, berries, maple syrup|8','Veggie full English|veggie sausages, eggs, baked beans, mushrooms, tomatoes, bread|12','Pastries and fruit|pastries, mixed fruit, yoghurt|10'],
+   ['Cheese toasties with tomato soup|bread, cheddar, butter, tomato soup|9','Veggie burgers|veggie patties, burger buns, salad, cheese|12','Falafel wraps|falafel, wraps, hummus, salad|11'],
+   ['Lentil bolognese|red lentils, passata, onions, garlic, spaghetti, parmesan|12','Paneer curry feast|paneer, curry sauce, rice, naan, spinach|16','Halloumi and chips|halloumi, potatoes, peas, tartare sauce|13']],
+  [['Eggs on toast|eggs, bread, butter|6','Croissants and coffee|croissants, coffee, jam|8','Porridge bar|oats, milk, berries, honey, nuts|7'],
+   ['Jacket potatoes|potatoes, cheddar, baked beans, butter|9','Veggie ramen with egg|ramen noodles, veg stock, eggs, pak choi, mushrooms|12','Bean burritos|tortillas, black beans, rice, cheese, salsa|11'],
+   ['Chickpea curry|chickpeas, coconut milk, tomatoes, onions, curry spices, rice, naan|13','Nut roast dinner|nut roast, potatoes, carrots, sprouts, gravy|20','Veggie tapas|patatas bravas ingredients, olives, manchego, bread, tomatoes|18']],
+  [['French toast|bread, eggs, milk, cinnamon, maple syrup|7','Waffles|waffles, berries, cream|9','Granola and yoghurt|granola, yoghurt, mixed fruit|8'],
+   ['Leftover buffet|bread, salad, crisps|5','Cheese sandwiches and crisps|bread, cheddar, tomatoes, crisps|8','Veggie noodle bar|noodles, tofu, mixed veg, soy sauce|11'],
+   ['Homemade pizza|flour, yeast, passata, mozzarella, pizza toppings|14','Veggie Christmas dinner|nut roast, potatoes, parsnips, sprouts, cranberry sauce, gravy|25','Veggie dim sum|veggie dumplings, bao buns, soy sauce, pak choi|18']]
+];
+// 'Name|category'
+const ACTS = [['Family quiz|Quiz','Board games|Games','Winter walk|Outdoors'],['Baking competition|Baking','Treasure hunt|Games','Film night|Other'],['Music quiz|Quiz','Photography challenge|Creative','Final leaderboard|Other']];
+
+const defaultPlan = () => ({start: '', days: MEALS.map((ms, d) => ({
+  meals: SLOTS.map((name, s) => ({name, chosen: null, options: ms[s].map(r => { const [text, ing, cost] = r.split('|'); return {id: uid(), text, ing, cost: Number(cost) || 0}; })})),
+  activities: ACTS[d].map(r => { const [text, cat] = r.split('|'); return {id: uid(), text, cat, confirmed: false}; }), schedule: []}))});
+const fresh = () => ({role: null, key: null, pw: '', pid: null, myName: '', joinT: 0, plan: null, players: {}, picks: {}, av: {}, suggs: {}, scores: {}, budget: {total: '', items: []}, shop: {}, todo: [], winnerShown: false, locked: false, notice: ''});
 function load(){ try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){ return fresh(); } }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+const newDirty = () => ({plan: false, scores: false, name: false, budget: false, shop: false, picks: {}, av: {}, sugg: {}, remove: {}});
 
 let S = load();
-let tab = 'day0', screen = 'start', ERR = '', BUSY = false, F = {}, tmpKey = null, confirmKey = '', pendingLeave = false, showPw = false;
-let dirty = {plan: false, scores: false, name: false, picks: {}, remove: {}};
+let tab = S.role === 'host' ? 'home' : 'day0', screen = 'start', ERR = '', BUSY = false, F = {}, tmpKey = null, confirmKey = '', pendingLeave = false, showPw = false, EXP = {};
+let dirty = newDirty();
 let flushTimer = null, pulledOnce = false, pendingRender = false, syncState = 'wait';
 class UErr extends Error {}
 
@@ -137,17 +172,60 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const arr = x => Array.isArray(x) ? x : (x ? Object.values(x) : []);
 const isHost = () => S.role === 'host';
 const sk = (d, si) => d + '_' + si;
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'x';
+const money = n => '£' + (Math.round((Number(n) || 0) * 100) / 100).toFixed(2).replace(/\.00$/, '');
 const pickOf = (pid, d, si) => (S.picks[pid] || {})[sk(d, si)] || null;
-const nameOf = pid => (S.players[pid] && S.players[pid].name) || 'Player';
+const avOf = (pid, aid) => !!(S.av[pid] || {})[aid];
+const nameOf = pid => pid === 'host' ? 'You' : ((S.players[pid] && S.players[pid].name) || 'Player');
 const pids = () => Object.keys(S.players).sort((a, b) => (S.players[a].t || 0) - (S.players[b].t || 0));
+const voters = () => ['host'].concat(pids());
 const when = t => t ? new Date(t).toLocaleString('en-GB', {weekday: 'short', hour: '2-digit', minute: '2-digit'}) : '';
 const scoreOf = (aid, pid) => { const s = S.scores[aid]; return s && s.v && s.v[pid] != null ? s.v[pid] : ''; };
+const actIds = () => { const ids = new Set(); S.plan.days.forEach(d => d.activities.forEach(a => ids.add(a.id))); return ids; };
 function totals(){
-  const t = {}; pids().forEach(p => t[p] = 0);
-  const ids = new Set(); S.plan.days.forEach(d => d.activities.forEach(a => ids.add(a.id)));
+  const t = {}; voters().forEach(p => t[p] = 0);
+  const ids = actIds();
   Object.keys(S.scores).forEach(aid => { if (!ids.has(aid)) return; const v = S.scores[aid].v || {}; Object.keys(v).forEach(p => { if (p in t) t[p] += Number(v[p]) || 0; }); });
   return t;
 }
+function catTotals(){
+  const out = {};
+  S.plan.days.forEach(day => day.activities.forEach(a => {
+    const v = (S.scores[a.id] || {}).v; if (!v) return;
+    const c = out[a.cat || 'Other'] = out[a.cat || 'Other'] || {};
+    Object.keys(v).forEach(p => { c[p] = (c[p] || 0) + (Number(v[p]) || 0); });
+  }));
+  return out;
+}
+function countText(){
+  const s = S.plan && S.plan.start; if (!s) return '';
+  const [y, m, d] = s.split('-').map(Number); if (!y) return '';
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.round((new Date(y, m - 1, d) - today) / 86400000);
+  if (diff > 1) return diff + ' days to go';
+  if (diff === 1) return 'Starts tomorrow';
+  const n = -diff + 1;
+  return n <= S.plan.days.length ? 'Day ' + n + ' is today' : 'Hope it was a great one';
+}
+function shopItems(){
+  const m = {};
+  S.plan.days.forEach((day, d) => day.meals.forEach(sl => {
+    const o = sl.options.find(x => x.id === sl.chosen); if (!o) return;
+    String(o.ing || '').split(',').map(x => x.trim()).filter(Boolean).forEach(n => {
+      const k = slug(n); const e = m[k] = m[k] || {k, name: n, uses: []}; e.uses.push('Day ' + (d + 1) + ' ' + sl.name.toLowerCase());
+    });
+  }));
+  return Object.values(m).sort((a, b) => a.name.localeCompare(b.name));
+}
+function estimate(){
+  let est = 0, locked = 0, total = 0, withIng = 0;
+  S.plan.days.forEach(day => day.meals.forEach(sl => {
+    total++; const o = sl.options.find(x => x.id === sl.chosen);
+    if (o) { locked++; est += Number(o.cost) || 0; if (String(o.ing || '').trim()) withIng++; }
+  }));
+  return {est, locked, total, withIng};
+}
+const spent = () => S.budget.items.reduce((a, x) => a + (Number(x.amount) || 0), 0);
 
 /* ---------- online ---------- */
 async function hashPw(pw){
@@ -164,26 +242,31 @@ async function http(method, key, p, body){
     return method === 'GET' ? await r.json() : true;
   } finally { clearTimeout(to); }
 }
-const planOut = p => ({days: p.days.map(d => ({
-  meals: d.meals.map(m => ({name: m.name, chosen: m.chosen || '', options: m.options.map(o => ({id: o.id, text: o.text}))})),
-  activities: d.activities.map(a => ({id: a.id, text: a.text})),
+const planOut = p => ({start: p.start || '', days: p.days.map(d => ({
+  meals: d.meals.map(m => ({name: m.name, chosen: m.chosen || '', options: m.options.map(o => ({id: o.id, text: o.text, ing: o.ing || '', cost: Number(o.cost) || 0}))})),
+  activities: d.activities.map(a => ({id: a.id, text: a.text, cat: a.cat || 'Other', confirmed: !!a.confirmed})),
   schedule: (d.schedule || []).map(x => ({id: x.id, time: x.time || '', text: x.text || ''}))}))});
-const planIn = p => ({days: arr(p.days).map(pd => ({
-  meals: arr(pd.meals).map(pm => ({name: pm.name, chosen: pm.chosen || null, options: arr(pm.options).map(o => ({id: o.id, text: o.text}))})),
-  activities: arr(pd.activities).map(a => ({id: a.id, text: a.text})),
+const planIn = p => ({start: p.start || '', days: arr(p.days).map(pd => ({
+  meals: arr(pd.meals).map(pm => ({name: pm.name, chosen: pm.chosen || null, options: arr(pm.options).map(o => ({id: o.id, text: o.text, ing: o.ing || '', cost: Number(o.cost) || 0}))})),
+  activities: arr(pd.activities).map(a => ({id: a.id, text: a.text, cat: a.cat || 'Other', confirmed: !!a.confirmed})),
   schedule: arr(pd.schedule).map(x => ({id: x.id, time: x.time || '', text: x.text || ''}))}))});
+const budgetOut = () => ({total: Number(S.budget.total) || 0, items: S.budget.items.map(x => ({id: x.id, text: x.text, amount: Number(x.amount) || 0}))});
+const budgetIn = b => ({total: b.total ? String(b.total) : '', items: arr(b.items).map(x => ({id: x.id, text: x.text, amount: Number(x.amount) || 0}))});
 function scoresOut(){
-  const ids = new Set(); S.plan.days.forEach(d => d.activities.forEach(a => ids.add(a.id)));
+  const ids = actIds();
   const o = {}; Object.keys(S.scores).forEach(aid => { if (ids.has(aid)) o[aid] = S.scores[aid]; }); return o;
 }
 function pruneOwn(pid){
-  const m = S.picks[pid]; if (!m) return false; let ch = false;
-  Object.keys(m).forEach(k => { const [d, si] = k.split('_').map(Number); const sl = S.plan.days[d] && S.plan.days[d].meals[si];
+  let ch = false;
+  const m = S.picks[pid];
+  if (m) Object.keys(m).forEach(k => { const [d, si] = k.split('_').map(Number); const sl = S.plan.days[d] && S.plan.days[d].meals[si];
     if (!sl || !sl.options.some(o => o.id === m[k])) { delete m[k]; ch = true; } });
+  const a = S.av[pid], ids = actIds();
+  if (a) Object.keys(a).forEach(aid => { if (!ids.has(aid)) { delete a[aid]; ch = true; } });
   return ch;
 }
 function touch(k, a){
-  if (k === 'picks') dirty.picks[a] = true; else if (k === 'remove') dirty.remove[a] = true; else dirty[k] = true;
+  if (k === 'picks' || k === 'av' || k === 'sugg' || k === 'remove') dirty[k][a] = true; else dirty[k] = true;
   save(); clearTimeout(flushTimer); flushTimer = setTimeout(flush, 400);
 }
 async function flush(){
@@ -192,28 +275,43 @@ async function flush(){
     if (isHost()) {
       if (dirty.plan) { await http('PUT', S.key, 'plan', planOut(S.plan)); dirty.plan = false; }
       if (dirty.scores) { await http('PUT', S.key, 'scores', scoresOut()); dirty.scores = false; }
+      if (dirty.budget) { await http('PUT', S.key, 'budget', budgetOut()); dirty.budget = false; }
+      if (dirty.shop) { await http('PUT', S.key, 'shop', S.shop); dirty.shop = false; }
       for (const pid of Object.keys(dirty.picks)) { await http('PUT', S.key, 'picks/' + pid, S.picks[pid] || {}); delete dirty.picks[pid]; }
-      for (const pid of Object.keys(dirty.remove)) { await http('PUT', S.key, 'players/' + pid, null); await http('PUT', S.key, 'picks/' + pid, null); delete dirty.remove[pid]; }
+      for (const pid of Object.keys(dirty.av)) { await http('PUT', S.key, 'avotes/' + pid, S.av[pid] || {}); delete dirty.av[pid]; }
+      for (const id of Object.keys(dirty.sugg)) { await http('PUT', S.key, 'suggestions/' + id, S.suggs[id] || null); delete dirty.sugg[id]; }
+      for (const pid of Object.keys(dirty.remove)) { await http('PUT', S.key, 'players/' + pid, null); await http('PUT', S.key, 'picks/' + pid, null); await http('PUT', S.key, 'avotes/' + pid, null); delete dirty.remove[pid]; }
     } else {
       if (dirty.picks[S.pid]) { await http('PUT', S.key, 'picks/' + S.pid, S.picks[S.pid] || {}); delete dirty.picks[S.pid]; }
+      if (dirty.av[S.pid]) { await http('PUT', S.key, 'avotes/' + S.pid, S.av[S.pid] || {}); delete dirty.av[S.pid]; }
+      for (const id of Object.keys(dirty.sugg)) { await http('PUT', S.key, 'suggestions/' + id, S.suggs[id] || null); delete dirty.sugg[id]; }
       if (dirty.name) { await http('PUT', S.key, 'players/' + S.pid, {name: S.myName, t: S.joinT}); dirty.name = false; }
     }
     syncState = 'ok';
   } catch(e){ syncState = 'err'; }
   showStatus();
 }
+const snap = () => JSON.stringify([S.plan, S.players, S.picks, S.av, S.suggs, S.scores, S.budget, S.shop, S.locked, S.myName]);
 async function pull(){
   if (!S.role || !S.key || S.locked) return;
-  const before = JSON.stringify([S.plan, S.players, S.picks, S.scores, S.locked, S.myName]);
+  const before = snap();
   try {
     if (isHost()) {
       const room = await http('GET', S.key, '');
       if (room) {
         S.players = room.players || {};
-        const rp = room.picks || {};
-        Object.keys(S.players).forEach(pid => { if (!dirty.picks[pid]) S.picks[pid] = rp[pid] || {}; });
-        Object.keys(S.picks).forEach(pid => { if (!S.players[pid]) delete S.picks[pid]; });
-        if (!pulledOnce && !Object.keys(S.scores).length && room.scores) S.scores = room.scores;
+        const rp = room.picks || {}, ra = room.avotes || {}, rs = room.suggestions || {};
+        Object.keys(S.players).forEach(pid => { if (!dirty.picks[pid]) S.picks[pid] = rp[pid] || {}; if (!dirty.av[pid]) S.av[pid] = ra[pid] || {}; });
+        Object.keys(S.picks).forEach(pid => { if (pid !== 'host' && !S.players[pid]) delete S.picks[pid]; });
+        Object.keys(S.av).forEach(pid => { if (pid !== 'host' && !S.players[pid]) delete S.av[pid]; });
+        Object.keys(rs).forEach(id => { if (!dirty.sugg[id] && rs[id]) S.suggs[id] = rs[id]; });
+        if (!pulledOnce) {
+          if (!Object.keys(S.scores).length && room.scores) S.scores = room.scores;
+          if (!Object.keys(S.picks.host || {}).length && rp.host) S.picks.host = rp.host;
+          if (!Object.keys(S.av.host || {}).length && ra.host) S.av.host = ra.host;
+          if (room.budget && !S.budget.items.length && S.budget.total === '') S.budget = budgetIn(room.budget);
+          if (room.shop && !Object.keys(S.shop).length) S.shop = room.shop;
+        }
       }
     } else {
       const plan = await http('GET', S.key, 'plan');
@@ -224,13 +322,18 @@ async function pull(){
         if (!me) { S = Object.assign(fresh(), {notice: 'You were removed from the party.'}); screen = 'start'; save(); render(); return; }
         if (!dirty.name) S.myName = me.name;
         if (!pulledOnce && !Object.keys(S.picks[S.pid] || {}).length) { const mp = await http('GET', S.key, 'picks/' + S.pid); if (mp) S.picks[S.pid] = mp; }
-        if (pruneOwn(S.pid)) touch('picks', S.pid);
+        if (!pulledOnce && !Object.keys(S.av[S.pid] || {}).length) { const ma = await http('GET', S.key, 'avotes/' + S.pid); if (ma) S.av[S.pid] = ma; }
+        const sg = await http('GET', S.key, 'suggestions'), ns = {};
+        Object.keys(sg || {}).forEach(id => { if (sg[id] && sg[id].pid === S.pid) ns[id] = sg[id]; });
+        Object.keys(dirty.sugg).forEach(id => { if (S.suggs[id]) ns[id] = S.suggs[id]; });
+        S.suggs = ns;
+        if (pruneOwn(S.pid)) { touch('picks', S.pid); touch('av', S.pid); }
       }
     }
     pulledOnce = true; syncState = 'ok';
   } catch(e){ syncState = 'err'; }
   showStatus();
-  if (JSON.stringify([S.plan, S.players, S.picks, S.scores, S.locked, S.myName]) !== before) {
+  if (snap() !== before) {
     save();
     if (document.activeElement && document.activeElement.tagName === 'INPUT') pendingRender = true; else render();
   }
@@ -250,8 +353,8 @@ async function run(fn){
   BUSY = false; render();
 }
 function begin(role, key, extra){
-  S = Object.assign(fresh(), {role, key}, extra); dirty = {plan: false, scores: false, name: false, picks: {}, remove: {}};
-  pulledOnce = false; syncState = 'wait'; tab = 'day0'; F = {}; screen = 'start'; save(); setTimeout(tick, 100);
+  S = Object.assign(fresh(), {role, key}, extra); dirty = newDirty();
+  pulledOnce = false; syncState = 'wait'; tab = role === 'host' ? 'home' : 'day0'; F = {}; screen = 'start'; save(); setTimeout(tick, 100);
 }
 async function doCreate(){
   const pw = F.pw1 || '';
@@ -302,9 +405,11 @@ async function doChangePw(){
 }
 
 /* ---------- views ---------- */
-const inp = (id, ph, type) => `<input ${type === 'password' ? 'type="password"' : 'type="text"'} data-f="${id}" placeholder="${ph}" value="${esc(F[id] || '')}" maxlength="40" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin:6px 0">`;
+const inp = (id, ph, type) => `<input ${type === 'password' ? 'type="password"' : 'type="text"'} data-f="${id}" placeholder="${ph}" value="${esc(F[id] || '')}" maxlength="${type === 'text' && id === 'st' ? 80 : 40}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin:6px 0">`;
 const errEl = () => ERR ? `<p class="err">${esc(ERR)}</p>` : '';
 const busyAttr = () => BUSY ? 'disabled' : '';
+const chkRow = (done, label, detail) => `<div class="chk"><span class="box ${done ? 'on' : ''}">${done ? '✓' : ''}</span><div><div class="title">${label}</div>${detail ? `<div class="when">${detail}</div>` : ''}</div></div>`;
+const votedTags = (d, si) => voters().map(p => `<span class="tag ${pickOf(p, d, si) ? 'ok' : ''}">${pickOf(p, d, si) ? '✓' : '○'} ${esc(nameOf(p))}</span>`).join('');
 
 function startView(){
   return `<div class="card"><h2>Welcome</h2>
@@ -367,41 +472,131 @@ function playerDay(d){
       ${final ? `<div class="final">Final choice: ${esc(final.text)}</div>` : `<p class="hint">Tap the one you want.</p>`}
       ${sl.options.map(o => `<button class="opt ${mine === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${S.pid}">${esc(o.text)}</button>`).join('') || '<div class="empty">Nothing to pick yet.</div>'}</div>`;
   }).join('');
-  const acts = `<div class="card"><h2>Activities</h2>${day.activities.length ? `<ul class="pls">${day.activities.map(a => `<li>${esc(a.text)}</li>`).join('')}</ul>` : '<div class="empty">Nothing planned yet.</div>'}</div>`;
-  return scheduleCard(d) + meals + acts;
+  const acts = `<div class="card"><h2>Activities</h2>${day.activities.length ? `<p class="hint">Tap the ones you’d like to do.</p>` + day.activities.map(a => `<button class="opt ${avOf(S.pid, a.id) ? 'on' : ''}" data-av="${a.id}:${S.pid}">${esc(a.text)}${a.confirmed ? ' · Confirmed' : ''}</button>`).join('') : '<div class="empty">Nothing planned yet.</div>'}</div>`;
+  return `<div class="theme">${esc(THEMES[d] || '')}</div>` + scheduleCard(d) + meals + acts;
 }
 function hostDay(d){
-  const day = S.plan.days[d], ps = pids();
+  const day = S.plan.days[d], vs = voters();
   const meals = day.meals.map((sl, si) => `<div class="card"><h2>${esc(sl.name)}</h2>
-    <p class="hint">Vegetarian only: no meat, fish or gelatin. ${ps.length ? 'Tap a name to record their pick, then lock in the final meal.' : 'Players’ picks appear here once they join.'}</p>
-    ${sl.options.map(o => `<div class="item ${sl.chosen === o.id ? 'chosen' : ''}">
-      <div class="row"><div class="title" style="flex:1">${esc(o.text)}</div><button class="ghost" data-delopt="${d}:${si}:${o.id}" aria-label="Remove">×</button></div>
+    <div class="row wrapr" style="margin-bottom:8px">${votedTags(d, si)}</div>
+    <p class="hint">Vegetarian only: no meat, fish or gelatin. Tap a name to record their pick, then lock in the final meal.</p>
+    ${sl.options.map(o => { const n = vs.filter(p => pickOf(p, d, si) === o.id).length; return `<div class="item ${sl.chosen === o.id ? 'chosen' : ''}">
+      <div class="row"><div class="title" style="flex:1">${esc(o.text)} <span class="when">${n} vote${n === 1 ? '' : 's'}</span></div><button class="ghost" data-delopt="${d}:${si}:${o.id}" aria-label="Remove">×</button></div>
       <div class="row wrapr" style="margin-top:6px">
-        ${ps.map(pid => `<button class="chip ${pickOf(pid, d, si) === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${pid}">${esc(nameOf(pid))}</button>`).join('')}
-        <button class="chip gold ${sl.chosen === o.id ? 'on' : ''}" data-lock="${d}:${si}:${o.id}">${sl.chosen === o.id ? 'Locked in' : 'Lock in'}</button></div></div>`).join('') || '<div class="empty">No options yet.</div>'}
+        ${vs.map(pid => `<button class="chip ${pickOf(pid, d, si) === o.id ? 'on' : ''}" data-pick="${d}:${si}:${o.id}:${pid}">${esc(nameOf(pid))}</button>`).join('')}
+        <button class="chip gold ${sl.chosen === o.id ? 'on' : ''}" data-lock="${d}:${si}:${o.id}">${sl.chosen === o.id ? 'Locked in' : 'Lock in'}</button></div>
+      <button class="linkbtn" style="padding:8px 0;text-align:left" data-exp="${o.id}">${EXP[o.id] ? 'Hide details' : 'Ingredients and cost'}${o.ing || o.cost ? ' ✓' : ''}</button>
+      ${EXP[o.id] ? `<input type="text" data-oi="${d}:${si}:${o.id}" value="${esc(o.ing || '')}" placeholder="Ingredients, comma separated" maxlength="240" style="margin:0 0 6px">
+        <input type="number" inputmode="decimal" step="0.5" data-oc="${d}:${si}:${o.id}" value="${o.cost || ''}" placeholder="Estimated cost for all 3 (£)">` : ''}</div>`; }).join('') || '<div class="empty">No options yet.</div>'}
     <div class="row" style="margin-top:12px"><input type="text" id="addopt-${d}-${si}" placeholder="Add an option"><button class="btn" data-addopt="${d}:${si}">Add</button></div></div>`).join('');
   const acts = `<div class="card"><h2>Activities</h2>
-    ${day.activities.map(a => `<div class="item"><div class="row"><div class="title" style="flex:1">${esc(a.text)}</div><button class="ghost" data-delact="${d}:${a.id}" aria-label="Remove">×</button></div></div>`).join('') || '<div class="empty">No activities yet.</div>'}
-    <div class="row" style="margin-top:12px"><input type="text" id="addact-${d}" placeholder="Add an activity"><button class="btn" data-addact="${d}">Add</button></div></div>`;
-  return scheduleCard(d) + meals + acts;
+    <p class="hint">Tap a name to record their vote. Confirm the ones that are happening.</p>
+    ${day.activities.map(a => { const n = vs.filter(p => avOf(p, a.id)).length; return `<div class="item ${a.confirmed ? 'chosen' : ''}">
+      <div class="row"><div class="title" style="flex:1">${esc(a.text)} <span class="tag">${esc(a.cat || 'Other')}</span> <span class="when">${n} vote${n === 1 ? '' : 's'}</span></div><button class="ghost" data-delact="${d}:${a.id}" aria-label="Remove">×</button></div>
+      <div class="row wrapr" style="margin-top:6px">${vs.map(pid => `<button class="chip ${avOf(pid, a.id) ? 'on' : ''}" data-av="${a.id}:${pid}">${esc(nameOf(pid))}</button>`).join('')}
+        <button class="chip gold ${a.confirmed ? 'on' : ''}" data-conf="${d}:${a.id}">${a.confirmed ? 'Confirmed' : 'Confirm'}</button></div></div>`; }).join('') || '<div class="empty">No activities yet.</div>'}
+    <div class="row" style="margin-top:12px"><input type="text" id="addact-${d}" placeholder="Add an activity"><select id="addcat-${d}" style="width:112px;flex:none">${CATS.map(c => `<option>${c}</option>`).join('')}</select><button class="btn" data-addact="${d}">Add</button></div></div>`;
+  return `<div class="theme">${esc(THEMES[d] || '')}</div>` + scheduleCard(d) + meals + acts;
+}
+function hostHome(){
+  const ps = pids(), vs = voters(), est = estimate();
+  const waiting = Math.max(0, EXPECT - ps.length);
+  let h = `<div class="card"><h2>Countdown</h2><div class="final">${esc(countText() || 'Pick the first day below')}</div>
+    <p class="hint">First day of the party</p><input type="date" data-start value="${esc(S.plan.start || '')}"></div>`;
+  h += `<div class="card"><h2>Who’s joined</h2>` +
+    ps.map(p => `<div class="item row"><div class="title" style="flex:1">${esc(nameOf(p))}</div><span class="tag ok">Joined</span></div>`).join('') +
+    Array.from({length: waiting}, () => `<div class="item row"><div class="title" style="flex:1;opacity:.6">Waiting for someone to join</div><span class="tag warn">Not yet</span></div>`).join('') + `</div>`;
+  const sg = Object.values(S.suggs).filter(s => s.status === 'new').sort((a, b) => (a.t || 0) - (b.t || 0));
+  h += `<div class="card"><h2>Suggestions</h2>` + (sg.map(s => {
+    const where = 'Day ' + ((s.day || 0) + 1) + (s.kind === 'meal' ? ' ' + esc((S.plan.days[s.day || 0].meals[s.slot || 0] || {}).name || '').toLowerCase() : '');
+    return `<div class="item"><div class="title">${esc(s.text)}</div><div class="when">${esc(s.name || 'Player')} suggests a ${s.kind === 'meal' ? 'meal' : 'activity'} for ${where}</div>
+      <div class="row" style="margin-top:8px"><button class="btn" data-sugadd="${s.id}">Add</button><button class="btn red" data-sugno="${s.id}">Dismiss</button></div></div>`; }).join('') || '<div class="empty">No new suggestions.</div>') + `</div>`;
+  let v = '';
+  S.plan.days.forEach((day, d) => {
+    v += `<div class="dayh2">Day ${d + 1}: ${esc(THEMES[d] || '')}</div>`;
+    day.meals.forEach((sl, si) => {
+      const fin = sl.options.find(o => o.id === sl.chosen);
+      v += `<div class="vrow"><div class="vt">${esc(sl.name)}</div>` + (fin ? `<div class="final" style="margin:0">Locked: ${esc(fin.text)}</div>` : `<div class="row wrapr">${votedTags(d, si)}</div>`) + `</div>`;
+    });
+    const conf = day.activities.filter(a => a.confirmed).length;
+    v += `<div class="vrow"><div class="vt">Activities</div><span class="tag ${conf ? 'ok' : ''}">${conf} of ${day.activities.length} confirmed</span></div>`;
+  });
+  h += `<div class="card"><h2>Votes and decisions</h2>${v}</div>`;
+  const sh = shopItems(), ticked = sh.filter(i => S.shop[i.k]).length;
+  const voteTotal = vs.length * est.total; let votesIn = 0;
+  S.plan.days.forEach((day, d) => day.meals.forEach((sl, si) => vs.forEach(p => { if (pickOf(p, d, si)) votesIn++; })));
+  const dayCount = f => S.plan.days.filter(f).length, nd = S.plan.days.length;
+  const items = [
+    [ps.length >= EXPECT, 'Mum and Dad have joined', ps.length + ' of ' + EXPECT],
+    [!!S.plan.start, 'Start date set', ''],
+    [est.locked === est.total, 'Every meal locked in', est.locked + ' of ' + est.total],
+    [votesIn === voteTotal, 'Everyone has voted on every meal', votesIn + ' of ' + voteTotal + ' votes'],
+    [dayCount(x => x.activities.some(a => a.confirmed)) === nd, 'Activities confirmed for each day', dayCount(x => x.activities.some(a => a.confirmed)) + ' of ' + nd + ' days'],
+    [dayCount(x => (x.schedule || []).length > 0) === nd, 'Schedule added for each day', dayCount(x => (x.schedule || []).length > 0) + ' of ' + nd + ' days'],
+    [est.locked > 0 && est.withIng === est.locked, 'Ingredients added to locked meals', est.withIng + ' of ' + est.locked],
+    [Number(S.budget.total) > 0, 'Budget set', ''],
+    [sh.length > 0 && ticked === sh.length, 'Shopping list ticked off', ticked + ' of ' + sh.length]
+  ];
+  const done = items.filter(i => i[0]).length;
+  h += `<div class="card"><h2>Planning checklist</h2><div class="prog"><i style="width:${Math.round(done / items.length * 100)}%"></i></div>` +
+    items.map(i => chkRow(i[0], i[1], i[2])).join('') +
+    `<div class="dayh2">Your own to-dos</div>` +
+    S.todo.map(t => `<div class="row"><button class="chkb ${t.done ? 'done' : ''}" data-tododone="${t.id}"><span class="box ${t.done ? 'on' : ''}">${t.done ? '✓' : ''}</span><span class="tx">${esc(t.text)}</span></button><button class="ghost" data-tododel="${t.id}" aria-label="Remove">×</button></div>`).join('') +
+    `<div class="row" style="margin-top:8px"><input type="text" id="todot" placeholder="Add a to-do" maxlength="80"><button class="btn" data-todoadd>Add</button></div>
+     <p class="hint" style="margin-top:8px">Only you see this list. It stays on this phone.</p></div>`;
+  return h;
+}
+function shopView(){
+  const sh = shopItems(), est = estimate(), ticked = sh.filter(i => S.shop[i.k]).length;
+  return `<div class="card"><h2>Shopping list</h2>
+    <p class="hint">Built from the meals you’ve locked in (${est.locked} of ${est.total}). Estimated cost for all three: ${money(est.est)}.</p>
+    ${sh.length ? `<div class="prog"><i style="width:${Math.round(ticked / sh.length * 100)}%"></i></div>` + sh.map(i => `<button class="chkb ${S.shop[i.k] ? 'done' : ''}" data-shopck="${i.k}"><span class="box ${S.shop[i.k] ? 'on' : ''}">${S.shop[i.k] ? '✓' : ''}</span><span class="tx">${esc(i.name)}<small>${esc(i.uses.join(', '))}</small></span></button>`).join('') + `<button class="linkbtn" data-shopclear>Clear all ticks</button>` : '<div class="empty">Lock in some meals and add their ingredients to build the list.</div>'}</div>`;
+}
+function budgetView(){
+  const est = estimate(), sp = spent(), tot = Number(S.budget.total) || 0, left = tot - sp, forecast = tot - Math.max(est.est, sp);
+  return `<div class="card"><h2>Budget</h2>
+    <input type="number" inputmode="decimal" step="1" data-btotal value="${esc(S.budget.total)}" placeholder="Total budget (£)">
+    <div style="margin-top:10px">
+    <div class="srow"><span>Budget</span><b>${money(tot)}</b></div>
+    <div class="srow"><span>Estimated meals<br><span class="when">${est.locked} of ${est.total} locked, all three people</span></span><b>${money(est.est)}</b></div>
+    <div class="srow"><span>Spent so far</span><b>${money(sp)}</b></div>
+    <div class="srow"><span>Remaining</span><b class="${tot && left < 0 ? 'bad' : 'good'}">${money(left)}</b></div>
+    <div class="srow"><span>Left if you spend the estimate</span><b class="${tot && forecast < 0 ? 'bad' : 'good'}">${money(forecast)}</b></div></div></div>
+    <div class="card"><h2>Spending</h2>
+    ${S.budget.items.map(x => `<div class="item row"><div class="title" style="flex:1">${esc(x.text)}</div><b>${money(x.amount)}</b><button class="ghost" data-delspend="${x.id}" aria-label="Remove">×</button></div>`).join('') || '<div class="empty">Nothing spent yet.</div>'}
+    <div class="row" style="margin-top:12px"><input type="text" id="spt" placeholder="What for" maxlength="60"><input type="number" inputmode="decimal" step="0.01" id="spa" placeholder="£" style="width:96px;flex:none"><button class="btn" data-addspend>Add</button></div></div>`;
 }
 function scoresView(){
-  const ps = pids(), t = totals();
-  const order = ps.slice().sort((a, b) => t[b] - t[a]);
-  let h = `<div class="card board"><h2>Totals</h2>` + (order.map((p, r) => `<div class="p"><div class="rank">${r + 1}</div><div class="name">${esc(nameOf(p))}</div><div class="pts">${t[p]}</div></div>`).join('') || '<div class="empty">No players have joined yet.</div>') + `</div>`;
+  const vs = voters(), t = totals();
+  const order = vs.slice().sort((a, b) => t[b] - t[a]);
+  let h = `<div class="card board"><h2>Totals</h2>` + order.map((p, r) => `<div class="p"><div class="rank">${r + 1}</div><div class="name">${esc(nameOf(p))}</div><div class="pts">${t[p]}</div></div>`).join('') + `</div>`;
+  const ct = catTotals(), cats = CATS.filter(c => ct[c]);
+  if (cats.length) h += `<div class="card"><h2>By category</h2>` + cats.map(c => `<div class="srow"><span>${esc(c)}</span><span style="font-size:.9rem">${vs.map(p => esc(nameOf(p)) + ' ' + (ct[c][p] || 0)).join(' · ')}</span></div>`).join('') + `</div>`;
   S.plan.days.forEach((day, d) => {
-    h += `<div class="dayh">Day ${d + 1}</div><div class="card">` + (day.activities.map(a => `<div class="item"><div class="row"><div class="title" style="flex:1">${esc(a.text)}</div><div class="when">${when((S.scores[a.id] || {}).t)}</div></div>
-      <div style="margin-top:8px;display:grid;gap:6px">${ps.map(p => `<div class="score"><label>${esc(nameOf(p))}</label><div class="stepper">
+    h += `<div class="dayh">Day ${d + 1}</div><div class="card">` + (day.activities.map(a => `<div class="item"><div class="row"><div class="title" style="flex:1">${esc(a.text)} <span class="tag">${esc(a.cat || 'Other')}</span></div><div class="when">${when((S.scores[a.id] || {}).t)}</div></div>
+      <div style="margin-top:8px;display:grid;gap:6px">${vs.map(p => `<div class="score"><label>${esc(nameOf(p))}</label><div class="stepper">
         <button data-step="${a.id}:${p}:-1" aria-label="Minus one">−</button>
         <input type="number" inputmode="numeric" data-score="${a.id}:${p}" value="${scoreOf(a.id, p)}" placeholder="0">
         <button data-step="${a.id}:${p}:1" aria-label="Plus one">+</button></div></div>`).join('')}</div></div>`).join('') || '<div class="empty">No activities for this day.</div>') + `</div>`;
   });
-  if (ps.length) {
-    const top = t[order[0]], leaders = order.filter(p => t[p] === top);
-    if (S.winnerShown) h += `<div class="card winner"><h2>${leaders.length > 1 ? 'It’s a tie' : 'Winner'}</h2><div style="font:800 1.8rem var(--display)">${leaders.map(p => esc(nameOf(p))).join(' & ')}</div><p style="margin:6px 0 0">${top} points</p></div><button class="btn red big" data-hidewinner>Hide winner</button>`;
-    else h += `<button class="btn gold big" data-showwinner>Reveal the winner</button>`;
-  }
+  const top = t[order[0]], leaders = order.filter(p => t[p] === top);
+  if (S.winnerShown) h += `<div class="card winner"><h2>${leaders.length > 1 ? 'It’s a tie' : 'Winner'}</h2><div style="font:800 1.8rem var(--display)">${leaders.map(p => esc(nameOf(p))).join(' & ')}</div><p style="margin:6px 0 0">${top} points</p></div><button class="btn red big" data-hidewinner>Hide winner</button>`;
+  else h += `<button class="btn gold big" data-showwinner>Reveal the winner</button>`;
   return h;
+}
+function suggestView(){
+  const kind = F.sk || 'meal', dd = F.sd || 0, ss = F.ss || 0;
+  const mine = Object.values(S.suggs).filter(s => s.pid === S.pid).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const st = {new: ['Waiting', ''], added: ['Added', 'ok'], declined: ['Not this time', 'warn']};
+  return `<div class="card"><h2>Suggest something</h2>
+    <p class="hint">Suggest a meal or an activity and the host will consider it.</p>
+    <div class="row wrapr"><button class="chip ${kind === 'meal' ? 'on' : ''}" data-sk="meal">Meal</button><button class="chip ${kind === 'activity' ? 'on' : ''}" data-sk="activity">Activity</button></div>
+    <p class="hint" style="margin-top:12px">Which day?</p>
+    <div class="row wrapr">${S.plan.days.map((_, i) => `<button class="chip ${dd === i ? 'on' : ''}" data-sd="${i}">Day ${i + 1}</button>`).join('')}</div>
+    ${kind === 'meal' ? `<p class="hint" style="margin-top:12px">Which meal?</p><div class="row wrapr">${SLOTS.map((n, i) => `<button class="chip ${ss === i ? 'on' : ''}" data-ss="${i}">${n}</button>`).join('')}</div>` : ''}
+    <div style="margin-top:12px">${inp('st', kind === 'meal' ? 'Meal idea' : 'Activity idea', 'text')}</div>${errEl()}
+    <button class="btn big" data-sendsug>Send suggestion</button></div>
+    <div class="card"><h2>Your suggestions</h2>${mine.map(s => `<div class="item row"><div class="title" style="flex:1">${esc(s.text)}<div class="when">Day ${(s.day || 0) + 1} ${s.kind === 'meal' ? esc((S.plan.days[s.day || 0].meals[s.slot || 0] || {}).name || '').toLowerCase() : 'activity'}</div></div><span class="tag ${(st[s.status] || st.new)[1]}">${(st[s.status] || st.new)[0]}</span></div>`).join('') || '<div class="empty">Nothing suggested yet.</div>'}</div>`;
 }
 function settingsView(){
   if (!isHost()) {
@@ -423,25 +618,32 @@ function settingsView(){
 }
 
 function render(){
-  const nav = document.getElementById('tabs'), v = document.getElementById('view'), pill = document.getElementById('pill'), foot = document.getElementById('foot');
+  const nav = document.getElementById('tabs'), v = document.getElementById('view'), pill = document.getElementById('pill'), foot = document.getElementById('foot'), cnt = document.getElementById('count');
   if (!S.role || S.locked) {
-    nav.style.display = 'none'; pill.textContent = ''; foot.textContent = '';
+    nav.style.display = 'none'; pill.textContent = ''; cnt.textContent = ''; foot.textContent = '';
     if (S.locked) screen = 'join';
     v.innerHTML = ({start: startView, hostNew: hostNewView, hostLogin: hostLoginView, join: joinView, joinName: joinNameView})[screen]();
     showStatus(); return;
   }
   nav.style.display = 'flex';
   pill.textContent = isHost() ? 'Hosting' : 'Playing as ' + (S.myName || 'you');
-  const items = S.plan.days.map((_, i) => ['day' + i, 'Day ' + (i + 1)]);
-  if (isHost()) items.push(['scores', 'Scores']);
+  cnt.textContent = countText();
+  const items = [];
+  if (isHost()) items.push(['home', 'Home']);
+  S.plan.days.forEach((_, i) => items.push(['day' + i, 'Day ' + (i + 1)]));
+  if (isHost()) items.push(['shop', 'Shop'], ['budget', 'Budget'], ['scores', 'Scores']); else items.push(['suggest', 'Suggest']);
   items.push(['settings', 'Settings']);
-  if (!items.some(x => x[0] === tab)) tab = 'day0';
-  nav.innerHTML = items.map(([k, l]) => `<button class="single ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
+  if (!items.some(x => x[0] === tab)) tab = isHost() ? 'home' : 'day0';
+  nav.innerHTML = items.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
   if (pendingLeave) v.innerHTML = confirmLeaveView();
+  else if (tab === 'home') v.innerHTML = hostHome();
+  else if (tab === 'shop') v.innerHTML = shopView();
+  else if (tab === 'budget') v.innerHTML = budgetView();
   else if (tab === 'scores') v.innerHTML = scoresView();
+  else if (tab === 'suggest') v.innerHTML = suggestView();
   else if (tab === 'settings') v.innerHTML = settingsView();
   else { const d = +tab.slice(3); v.innerHTML = isHost() ? hostDay(d) : playerDay(d); }
-  foot.textContent = isHost() ? 'Players never see scores.' : '';
+  foot.textContent = isHost() ? 'Players never see scores or your checklist.' : '';
   showStatus();
 }
 
@@ -458,13 +660,23 @@ document.addEventListener('click', e => {
   if (ds.tab) { tab = ds.tab; confirmKey = ''; ERR = ''; render(); document.getElementById('scroll').scrollTop = 0; return; }
   if (ds.leave != null) { pendingLeave = true; render(); return; }
   if (ds.cancelleave != null) { pendingLeave = false; render(); return; }
-  if (ds.confirmleave != null) { pendingLeave = false; S = fresh(); dirty = {plan: false, scores: false, name: false, picks: {}, remove: {}}; screen = 'start'; F = {}; save(); render(); return; }
+  if (ds.confirmleave != null) { pendingLeave = false; S = fresh(); dirty = newDirty(); screen = 'start'; F = {}; save(); render(); return; }
   if (ds.togglepw != null) { showPw = !showPw; render(); return; }
   if (ds.pick) {
     const [d, si, id, pid] = ds.pick.split(':'); const k = sk(d, si);
     S.picks[pid] = S.picks[pid] || {};
     if (S.picks[pid][k] === id) delete S.picks[pid][k]; else S.picks[pid][k] = id;
     touch('picks', pid);
+  } else if (ds.av) {
+    const [aid, pid] = ds.av.split(':');
+    S.av[pid] = S.av[pid] || {};
+    if (S.av[pid][aid]) delete S.av[pid][aid]; else S.av[pid][aid] = true;
+    touch('av', pid);
+  } else if (ds.conf) {
+    const [d, id] = ds.conf.split(':'); const a = S.plan.days[+d].activities.find(x => x.id === id);
+    if (a) { a.confirmed = !a.confirmed; touch('plan'); }
+  } else if (ds.exp) {
+    EXP[ds.exp] = !EXP[ds.exp];
   } else if (ds.lock) {
     const [d, si, id] = ds.lock.split(':'); const sl = S.plan.days[+d].meals[+si];
     sl.chosen = sl.chosen === id ? null : id; touch('plan');
@@ -476,13 +688,15 @@ document.addEventListener('click', e => {
   } else if (ds.addopt) {
     const [d, si] = ds.addopt.split(':'); const el = document.getElementById(`addopt-${d}-${si}`);
     const text = el.value.trim(); if (!text) return;
-    S.plan.days[+d].meals[+si].options.push({id: uid(), text}); touch('plan');
+    S.plan.days[+d].meals[+si].options.push({id: uid(), text, ing: '', cost: 0}); touch('plan');
   } else if (ds.addact != null) {
     const el = document.getElementById('addact-' + ds.addact); const text = el.value.trim(); if (!text) return;
-    S.plan.days[+ds.addact].activities.push({id: uid(), text}); touch('plan');
+    S.plan.days[+ds.addact].activities.push({id: uid(), text, cat: document.getElementById('addcat-' + ds.addact).value || 'Other', confirmed: false}); touch('plan');
   } else if (ds.delact) {
     const [d, id] = ds.delact.split(':'); S.plan.days[+d].activities = S.plan.days[+d].activities.filter(a => a.id !== id);
-    delete S.scores[id]; touch('plan'); touch('scores');
+    delete S.scores[id];
+    Object.keys(S.av).forEach(pid => { if (S.av[pid][id]) { delete S.av[pid][id]; touch('av', pid); } });
+    touch('plan'); touch('scores');
   } else if (ds.step) {
     const [aid, pid, n] = ds.step.split(':');
     const s = S.scores[aid] = S.scores[aid] || {v: {}, t: 0};
@@ -495,32 +709,74 @@ document.addEventListener('click', e => {
     const [d, id] = ds.delsched.split(':'); const day = S.plan.days[+d]; day.schedule = (day.schedule || []).filter(x => x.id !== id); touch('plan');
   } else if (ds.rmplayer) {
     if (confirmKey !== 'rm:' + ds.rmplayer) { confirmKey = 'rm:' + ds.rmplayer; render(); return; }
-    delete S.players[ds.rmplayer]; delete S.picks[ds.rmplayer]; confirmKey = ''; touch('remove', ds.rmplayer);
+    delete S.players[ds.rmplayer]; delete S.picks[ds.rmplayer]; delete S.av[ds.rmplayer]; confirmKey = ''; touch('remove', ds.rmplayer);
   } else if (ds.showwinner != null) { S.winnerShown = true; save(); }
   else if (ds.hidewinner != null) { S.winnerShown = false; save(); }
   else if (ds.reset != null) {
     if (confirmKey !== 'reset') { confirmKey = 'reset'; render(); return; }
     S.scores = {}; S.winnerShown = false; confirmKey = ''; touch('scores');
+  } else if (ds.shopck) {
+    if (S.shop[ds.shopck]) delete S.shop[ds.shopck]; else S.shop[ds.shopck] = true; touch('shop');
+  } else if (ds.shopclear != null) {
+    S.shop = {}; touch('shop');
+  } else if (ds.addspend != null) {
+    const text = document.getElementById('spt').value.trim(), amt = Number(document.getElementById('spa').value);
+    if (!text || !(amt > 0)) return;
+    S.budget.items.push({id: uid(), text, amount: amt}); touch('budget');
+  } else if (ds.delspend) {
+    S.budget.items = S.budget.items.filter(x => x.id !== ds.delspend); touch('budget');
+  } else if (ds.todoadd != null) {
+    const text = document.getElementById('todot').value.trim(); if (!text) return;
+    S.todo.push({id: uid(), text, done: false});
+  } else if (ds.tododone) {
+    const t = S.todo.find(x => x.id === ds.tododone); if (t) t.done = !t.done;
+  } else if (ds.tododel) {
+    S.todo = S.todo.filter(x => x.id !== ds.tododel);
+  } else if (ds.sk) { F.sk = ds.sk; ERR = ''; }
+  else if (ds.sd) { F.sd = +ds.sd; }
+  else if (ds.ss) { F.ss = +ds.ss; }
+  else if (ds.sendsug != null) {
+    const text = (F.st || '').trim();
+    if (!text) { ERR = 'Write your idea first.'; render(); return; }
+    const id = uid();
+    S.suggs[id] = {id, pid: S.pid, name: S.myName, kind: F.sk || 'meal', day: F.sd || 0, slot: F.ss || 0, text, t: Date.now(), status: 'new'};
+    F.st = ''; ERR = ''; touch('sugg', id);
+  } else if (ds.sugadd) {
+    const s = S.suggs[ds.sugadd]; if (!s) return;
+    const day = S.plan.days[s.day || 0];
+    if (s.kind === 'meal') day.meals[s.slot || 0].options.push({id: uid(), text: s.text, ing: '', cost: 0});
+    else day.activities.push({id: uid(), text: s.text, cat: 'Other', confirmed: false});
+    s.status = 'added'; touch('plan'); touch('sugg', s.id);
+  } else if (ds.sugno) {
+    const s = S.suggs[ds.sugno]; if (!s) return;
+    s.status = 'declined'; touch('sugg', s.id);
   } else return;
   save(); render();
 });
 document.addEventListener('input', e => {
-  const t = e.target;
-  if (t.dataset.f) F[t.dataset.f] = t.value;
-  else if (t.dataset.myname != null) { S.myName = t.value; touch('name'); }
-  else if (t.dataset.st || t.dataset.sx) {
-    const [d, id] = (t.dataset.st || t.dataset.sx).split(':'); const x = (S.plan.days[+d].schedule || []).find(y => y.id === id);
-    if (x) { if (t.dataset.st) x.time = t.value; else x.text = t.value; touch('plan'); }
+  const t = e.target, D = t.dataset;
+  if (D.f) F[D.f] = t.value;
+  else if (D.myname != null) { S.myName = t.value; touch('name'); }
+  else if (D.start != null) { S.plan.start = t.value; touch('plan'); }
+  else if (D.btotal != null) { S.budget.total = t.value; touch('budget'); }
+  else if (D.oi !== undefined || D.oc !== undefined) {
+    const [d, si, id] = (D.oi !== undefined ? D.oi : D.oc).split(':');
+    const o = S.plan.days[+d].meals[+si].options.find(x => x.id === id);
+    if (o) { if (D.oi !== undefined) o.ing = t.value; else o.cost = Number(t.value) || 0; touch('plan'); }
   }
-  else if (t.dataset.score) {
-    const [aid, pid] = t.dataset.score.split(':'); const s = S.scores[aid] = S.scores[aid] || {v: {}, t: 0};
+  else if (D.st || D.sx) {
+    const [d, id] = (D.st || D.sx).split(':'); const x = (S.plan.days[+d].schedule || []).find(y => y.id === id);
+    if (x) { if (D.st) x.time = t.value; else x.text = t.value; touch('plan'); }
+  }
+  else if (D.score) {
+    const [aid, pid] = D.score.split(':'); const s = S.scores[aid] = S.scores[aid] || {v: {}, t: 0};
     s.v = s.v || {}; s.v[pid] = t.value === '' ? 0 : Number(t.value); s.t = Date.now(); touch('scores');
   }
 });
-document.addEventListener('change', e => { if (e.target.dataset.score || e.target.dataset.st) render(); });
+document.addEventListener('change', e => { if (e.target.dataset.score || e.target.dataset.st || e.target.dataset.start != null || e.target.dataset.btotal != null) render(); });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.matches('input')) return;
-  if (e.target.dataset.f) { const p = document.querySelector('[data-primary]'); if (p) p.click(); }
+  if (e.target.dataset.f) { const p = document.querySelector('[data-primary]') || document.querySelector('[data-sendsug]'); if (p) p.click(); }
   else if (e.target.id) { const btn = e.target.closest('.row') && e.target.closest('.row').querySelector('button'); if (btn) btn.click(); }
 });
 
