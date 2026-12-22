@@ -273,9 +273,6 @@ function load(){ try { return Object.assign(fresh(), JSON.parse(localStorage.get
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 const newDirty = () => ({plan: false, scores: false, name: false, awards: false, picks: {}, av: {}, sugg: {}, remove: {}});
 
-let HOST_DEVICE = location.hash === '#host';
-try { if (HOST_DEVICE) localStorage.setItem('xmas-host-device', '1'); else HOST_DEVICE = localStorage.getItem('xmas-host-device') === '1'; } catch(e){}
-window.addEventListener('hashchange', () => location.reload());
 let S = load();
 S.awards = S.awards || {};
 let tab = S.role ? 'home' : 'day0', screen = 'start', ERR = '', BUSY = false, F = {}, tmpKey = null, confirmKey = '', pendingLeave = false, showPw = false, EXP = {};
@@ -453,7 +450,6 @@ function begin(role, key, extra){
   myCloseHost(); if (role === 'host') setTimeout(myOpenHost, 0);
 }
 async function doCreate(){
-  if (!HOST_DEVICE) throw new UErr('Hosting is not available on this device.');
   const pw = F.pw1 || '';
   if (pw.trim().length < 6) throw new UErr('Use at least 6 characters.');
   if (pw !== (F.pw2 || '')) throw new UErr('The passwords don’t match.');
@@ -465,7 +461,6 @@ async function doCreate(){
   begin('host', key, {pw: pw.trim(), plan});
 }
 async function doHostLogin(){
-  if (!HOST_DEVICE) throw new UErr('Hosting is not available on this device.');
   const pw = (F.pw || '').trim(); if (!pw) throw new UErr('Enter the password.');
   const key = await hashPw(pw);
   if (!(await http('GET', key, 'meta'))) throw new UErr('No party found with that password.');
@@ -520,7 +515,7 @@ function startView(){
     <div class="orn"><i></i><span>✦</span><i></i></div>
     <p class="lede">Three days of food, games and time together.</p>
     ${S.notice ? `<div class="final">${esc(S.notice)}</div>` : ''}
-    ${HOST_DEVICE ? '<button class="btn gold big" data-go="hostNew">Host a party</button>' : ''}
+    <button class="btn gold big" data-go="hostNew">Host a party</button>
     <button class="btn line big" data-go="join">Join a party</button></section>`;
 }
 function hostNewView(){
