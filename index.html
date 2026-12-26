@@ -2473,6 +2473,86 @@ fwCss.textContent = `.wrap:has(.fw){max-width:960px}.msecb:has(.fw){padding:0 2p
 .fwt.paint td{touch-action:none}.fwpanes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fwpanes .here{background:#ffe29a}`;
 document.head.appendChild(fwCss);
 
+  /* ----- zoom for the big frost grid ----- */
+const fwFrost = MYB.frost;
+MYB.frost = (c, a, p, st) => {
+  const html = fwFrost(c, a, p, st).replace('✋ Scroll', '✋ Move');
+  if (p.id !== 'fw2') return html;
+  const buttons = myG(a, p.id, 'fwzoom', -0.5, 'chip', '➖ Zoom out') + myG(a, p.id, 'fwzoom', 0.5, 'chip', '➕ Zoom in');
+  return html.replace('<div class="mpal">', '<div class="mpal">' + buttons)
+    .replace('<table ', `<div class="fwzoom"><table style="--z:${st.z || 1}" `)
+    .replace('</table>', '</table></div>');
+};
+const fwLimit = z => Math.min(4, Math.max(1, z));
+const fwTapBeforeZoom = myTapGame;
+myTapGame = function(t){
+  const d = t.dataset;
+  if (d.k !== 'fwzoom') return fwTapBeforeZoom(t);
+  const st = myState(myCtx(), 1, d.c);
+  st.z = fwLimit((st.z || 1) + Number(d.v));
+  mySave(); render();
+};
+
+/* keep the sideways position when the screen redraws */
+let fwLeft = 0;
+document.addEventListener('scroll', e => {
+  if (e.target.classList && e.target.classList.contains('fwzoom')) fwLeft = e.target.scrollLeft;
+}, true);
+new MutationObserver(() => {
+  const box = document.querySelector('.fwzoom');
+  if (box) box.scrollLeft = fwLeft;
+}).observe(document.getElementById('view'), {childList: true});
+
+/* two fingers: pinch to zoom, drag to move */
+function fwCancelStroke(){
+  const s = fwStroke; if (!s) return;
+  fwStroke = null;
+  s.moves.reverse().forEach(([i, v]) => s.st.g[i] = v);
+  fwDraw(s.table, s.P, s.st.g);
+}
+document.addEventListener('pointerdown', e => {
+  if (!e.isPrimary && e.target.closest('table.fwt')) { fwCancelStroke(); e.stopPropagation(); }
+}, true);
+let fwPinch = null;
+const fwFingers = t => ({
+  d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1,
+  x: (t[0].clientX + t[1].clientX) / 2,
+  y: (t[0].clientY + t[1].clientY) / 2
+});
+document.addEventListener('touchstart', e => {
+  const box = e.target.closest('.fwzoom');
+  if (!box || e.touches.length !== 2) return;
+  fwCancelStroke();
+  const table = box.querySelector('table');
+  fwPinch = {box, table, st: myState(myCtx(), 1, table.dataset.c), last: fwFingers(e.touches)};
+});
+document.addEventListener('touchmove', e => {
+  if (!fwPinch || e.touches.length < 2) return;
+  e.preventDefault();
+  const {box, table, st, last} = fwPinch, now = fwFingers(e.touches);
+  const old = st.z || 1, z = fwLimit(old * now.d / last.d), r = z / old;
+  const rect = box.getBoundingClientRect();
+  const left = (box.scrollLeft + last.x - rect.left) * r - (now.x - rect.left);
+  const down = (last.y - rect.top) * (r - 1) - (now.y - last.y);
+  table.style.setProperty('--z', z);
+  box.scrollLeft = left;
+  document.getElementById('scroll').scrollTop += down;
+  st.z = z;
+  fwPinch.last = now;
+}, {passive: false});
+const fwPinchEnd = e => { if (fwPinch && e.touches.length < 2) { fwPinch = null; mySave(); } };
+document.addEventListener('touchend', fwPinchEnd);
+document.addEventListener('touchcancel', fwPinchEnd);
+
+const fwZoomCss = document.createElement('style');
+fwZoomCss.textContent = `.fwzoom{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;scrollbar-width:none}
+.fwzoom::-webkit-scrollbar{display:none}
+.fwzoom .fwt .fwside{position:sticky;left:0;z-index:1}
+.fwzoom .fwt{width:calc(var(--z,1)*100%)}
+.fwzoom .fwt th,.fwzoom .fwt td{font-size:calc(clamp(6px,1.5vw,12px)*var(--z,1))}
+.fwzoom .fwt td{height:calc(clamp(10px,2.7vw,26px)*var(--z,1))}`;
+document.head.appendChild(fwZoomCss);
+  
 async function myBoot(){
   if (!(window.crypto && crypto.subtle)) return;
   if (isHost()) await myOpenHost(); else myTick();
