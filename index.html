@@ -1021,7 +1021,7 @@ const MY_LS = 'xmas-mystery-v1';
 const MY_ITER = 50000;
 const MY_TEST_PIDS = ['t1', 't2'];
 const MY_DAYS = {1: '26 December', 2: '27 December', 3: '28 December'};
-const MY_VER = '2026-12-22f';
+const MY_VER = '2026-12-26a';
 
 /* ---------- local store ---------- */
 function myBlank(){ return {meta: null, pack: null, control: {}, players: {}, secrets: null, vaultRaw: ''}; }
@@ -2222,6 +2222,257 @@ function myOnInput(e){
 }
 document.addEventListener('input', myOnInput);
 document.addEventListener('change', myOnInput);
+
+/* ===== Frosted Window, 5-point answers, finishing order ===== */
+const fwPanes = atob('U05PVEVXR0FEQ0hPTEtTTkVSSUc=');
+const fwOrder = [6,2,11,8,13,18,1,19,5,4,15,9,16,0,12,7,14];
+const fwFont = {
+ A:'01110 10001 10001 11111 10001 10001 10001', C:'01111 10000 10000 10000 10000 10000 01111',
+ D:'11110 10001 10001 10001 10001 10001 11110', E:'11111 10000 10000 11110 10000 10000 11111',
+ G:'01111 10000 10000 10111 10001 10001 01110', H:'10001 10001 10001 11111 10001 10001 10001',
+ I:'11111 00100 00100 00100 00100 00100 11111', K:'10001 10010 10100 11000 10100 10010 10001',
+ L:'10000 10000 10000 10000 10000 10000 11111', N:'10001 11001 11001 10101 10011 10011 10001',
+ O:'01110 10001 10001 10001 10001 10001 01110', R:'11110 10001 10001 11110 10100 10010 10001',
+ S:'01111 10000 10000 01110 00001 00001 11110', T:'11111 00100 00100 00100 00100 00100 00100',
+ W:'10001 10001 10001 10101 10101 11011 10001'
+};
+
+MY_PUBLIC[1] = {title:'The Frosted Window', day:1, time:'14:30', date:'2026-12-26', kind:'Frost grid and robin trail',
+  story:'The village has fallen silent. Behind a frozen window lies a message, but the frost has hidden its letters. A robin knows the way through them.',
+  instructions:'Practise, clear the frost, then follow the robin.',
+  fields:[{id:'carol', label:'Which carol did the robin find?', type:'text', ph:'Name the carol'}],
+  keepsake:{sym:'Bell', n:7}, duration:'45–60 minutes', v:4, layout:'chain', docs:[], finale:'Name the carol',
+  checkpoints:[
+    {id:'fw1', name:'Practice pane', task:'Each number is a block of filled squares in that row or column. "1 2" means one square, a gap, then two together. Fill the squares to match.', q:'Skip word', board:{t:'frost'}, reward:'The frost melts. Now for the real window.', check:'auto', kind:'frost'},
+    {id:'fw2', name:'The frozen window', task:'Clear the big window. Gold-edged squares are already correct. A tablet or computer is easiest.', q:'Skip word', board:{t:'frost'}, reward:'The window is clear. A robin lands on the sill.', check:'auto', kind:'frost'},
+    {id:'fw3', name:'The robin’s trail', task:'Follow the robin from pane to pane to collect its letters.', q:'Skip word', board:{t:'robin'}, reward:'The robin collected: ' + fwOrder.map(p => fwPanes[p]).join(''), check:'auto', kind:'robin'}]};
+
+const fwHint = (cp, k, t, c, p) => ({cp, k, t, c, p: p || 'Hint'});
+const FW_PRIV = {
+  answers:{carol:['Good King Wenceslas', 'Good King Wenceslaus']},
+  expect:{fw1:'STAR', fw2:'CLEAR', fw3:'ROBIN'},
+  solution:'The panes spell the carol when read in the robin’s order: Good King Wenceslas.',
+  hints:[
+    fwHint('fw1','nudge','Start with the row that says 5.',1), fwHint('fw1','answer','Type STAR below to skip this stage.',5),
+    fwHint('fw2','nudge','Start with the longest blocks. Slide each fully left, then fully right. Squares covered both times are filled.',1),
+    fwHint('fw2','fact','Each pane is one capital letter, 5 squares wide and 7 tall.',1),
+    fwHint('fw2','answer','Type CLEAR below to skip this stage.',5),
+    fwHint('fw3','nudge','Count panes from where the robin is now.',1), fwHint('fw3','answer','Type ROBIN below to skip this stage.',5),
+    fwHint('','nudge','Break the robin’s letters into three words.',1,'Final answer'),
+    fwHint('','answer','Good King Wenceslas.',5,'Final answer')]};
+
+/* every answer reveal costs 5 */
+function fwPrep(){
+  if (!HV) return;
+  HV.activities[1] = FW_PRIV;
+  HV.activities.concat(Object.values(MYE).map(e => e.priv)).forEach(p => p.hints.forEach(h => { if (h.k === 'answer') h.c = 5; }));
+}
+const fwBuild = myBuildPack; myBuildPack = async function(sec){ fwPrep(); return fwBuild(sec); };
+const fwHostAct = myHostAct; myHostAct = function(a){ fwPrep(); return fwHostAct(a); };
+const fwEditor = myEditor; myEditor = function(a){ fwPrep(); return fwEditor(a); };
+
+/* ----- the frost grid ----- */
+const fwRuns = l => l.map(v => v === 1 ? 1 : 0).join('').split('0').filter(Boolean).map(s => s.length);
+function fwSolve(c, k){
+  const n = c.length, memo = {}, can = c.map(() => [false,false,false]);
+  function f(i, j){
+    if (i >= n) return j === k.length;
+    const key = i + ',' + j;
+    if (key in memo) return memo[key];
+    let ok = false;
+    if (c[i] !== 1 && f(i+1, j)) { can[i][2] = true; ok = true; }
+    if (j < k.length) {
+      const e = i + k[j];
+      if (e <= n && !c.slice(i, e).includes(2) && (e === n || c[e] !== 1) && f(Math.min(e+1, n), j+1)) {
+        for (let x = i; x < e; x++) can[x][1] = true;
+        if (e < n) can[e][2] = true;
+        ok = true;
+      }
+    }
+    return memo[key] = ok;
+  }
+  f(0, 0);
+  return c.map((v, i) => v || (can[i][1] && can[i][2] ? 0 : can[i][1] ? 1 : 2));
+}
+const fwCache = {};
+function fwPuzzle(id){
+  if (fwCache[id]) return fwCache[id];
+  const big = id === 'fw2', W = big ? 29 : 5, H = big ? 31 : 5;
+  const sol = Array.from({length:H}, () => Array(W).fill(2)), panes = [];
+  if (!big) ['00100','01110','11111','01110','00100'].forEach((r, y) => [...r].forEach((v, x) => { if (v === '1') sol[y][x] = 1; }));
+  else [...fwPanes].forEach((ch, p) => {
+    const top = Math.floor(p / 5) * 8, left = (p % 5) * 6, list = [];
+    fwFont[ch].split(' ').forEach((row, y) => [...row].forEach((v, x) => { if (v === '1') sol[top+y][left+x] = 1; list.push((top+y) * W + left + x); }));
+    panes.push(list);
+  });
+  const rows = sol.map(fwRuns), cols = sol[0].map((_, x) => fwRuns(sol.map(r => r[x])));
+  const lines = rows.map((_, y) => Array.from({length:W}, (_, x) => y * W + x)).concat(cols.map((_, x) => Array.from({length:H}, (_, y) => y * W + x)));
+  const flat = sol.flat(), givens = new Set(), g = Array(W * H).fill(0), clues = rows.concat(cols);
+  for (;;) {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      lines.forEach((l, n) => fwSolve(l.map(i => g[i]), clues[n]).forEach((v, j) => { if (v !== g[l[j]]) { g[l[j]] = v; changed = true; } }));
+    }
+    let best = -1, fewest = 99;
+    lines.slice(0, H).forEach(l => { const open = l.filter(i => !g[i]); if (open.length && open.length < fewest) { fewest = open.length; best = open[Math.floor(open.length / 2)]; } });
+    if (best < 0) break;
+    g[best] = flat[best]; givens.add(best);
+  }
+  return fwCache[id] = {big, W, H, rows, cols, lines, flat, givens, panes};
+}
+function fwGrid(P, st){
+  if (!st.g) st.g = Array(P.W * P.H).fill(0);
+  P.givens.forEach(i => st.g[i] = P.flat[i]);
+  return st.g;
+}
+const fwLineDone = (P, g, l) => l.every(i => (g[i] === 1) === (P.flat[i] === 1));
+const fwClass = (P, g, i) => ['', 'on', 'x'][g[i]] + (P.givens.has(i) ? ' given' : '') + (P.big && i % P.W % 6 === 5 ? ' r' : '') + (P.big && Math.floor(i / P.W) % 8 === 7 ? ' b' : '');
+function fwStatus(P, g){
+  const done = P.lines.filter(l => fwLineDone(P, g, l)).length;
+  return `Lines cleared ${done} of ${P.lines.length}` + (P.big ? ` · Letters ${P.panes.filter(l => fwLineDone(P, g, l)).length} of 20` : '');
+}
+MYB.frost = (c, a, p, st) => {
+  const P = fwPuzzle(p.id), g = fwGrid(P, st), mode = st.mode || 'fill';
+  const tools = [['fill','■ Fill'],['cross','× Cross'],['erase','◻ Erase'],['move','✋ Scroll']].map(([m, l]) => myG(a, p.id, 'fwmode', m, 'chip' + (mode === m ? ' on' : ''), l)).join('')
+    + myG(a, p.id, 'fwundo', '', 'chip', '↶ Undo') + myG(a, p.id, 'fwcheck', '', 'chip', 'Check mistakes');
+  let h = `<div class="fw"><div class="mpal">${tools}</div>${st.msg ? `<p class="hint">${st.msg}</p>` : ''}<p class="hint fwstat">${fwStatus(P, g)}</p><table class="fwt ${P.big ? '' : 'mini'} ${mode === 'move' ? '' : 'paint'}" data-c="${p.id}"><tr><th class="fwside"></th>`;
+  h += P.cols.map((k, x) => `<th data-n="${P.H + x}" class="${fwLineDone(P, g, P.lines[P.H + x]) ? 'done' : ''}">${k.join('<br>') || 0}</th>`).join('') + '</tr>';
+  for (let y = 0; y < P.H; y++) {
+    h += `<tr><th data-n="${y}" class="fwside ${fwLineDone(P, g, P.lines[y]) ? 'done' : ''}">${P.rows[y].join(' ') || 0}</th>`;
+    for (let x = 0; x < P.W; x++) { const i = y * P.W + x; h += `<td data-i="${i}" class="${fwClass(P, g, i)}"></td>`; }
+    h += '</tr>';
+  }
+  return h + '</table></div>';
+};
+function fwDraw(table, P, g){
+  table.querySelectorAll('td').forEach(td => td.className = fwClass(P, g, +td.dataset.i));
+  table.querySelectorAll('th[data-n]').forEach(th => th.classList.toggle('done', fwLineDone(P, g, P.lines[+th.dataset.n])));
+  table.parentElement.querySelector('.fwstat').textContent = fwStatus(P, g);
+}
+function fwFinish(c, id, word){
+  if (myCp(c.w, c.pid, 1, id)) return;
+  myDraft(c, 1).cp[id] = word; mySave(); myCheckpoint(1, id);
+}
+let fwStroke = null;
+function fwPaint(e){
+  const s = fwStroke; if (!s) return;
+  const td = document.elementFromPoint(e.clientX, e.clientY);
+  if (!td || td.tagName !== 'TD' || !s.table.contains(td)) return;
+  const i = +td.dataset.i, v = {fill:1, cross:2, erase:0}[s.st.mode || 'fill'], g = s.st.g;
+  if (s.P.givens.has(i) || g[i] === v) return;
+  s.moves.push([i, g[i]]); g[i] = v; fwDraw(s.table, s.P, g);
+}
+document.addEventListener('pointerdown', e => {
+  const td = e.target.closest('table.fwt td'); if (!td) return;
+  const table = td.closest('table'), c = myCtx(), id = table.dataset.c, st = myState(c, 1, id);
+  if (st.mode === 'move' || myStatus(c.w, 1) !== 'live') return;
+  e.preventDefault();
+  fwStroke = {table, c, id, st, P: fwPuzzle(id), moves: []};
+  fwGrid(fwStroke.P, st); fwPaint(e);
+});
+document.addEventListener('pointermove', fwPaint);
+function fwEnd(){
+  const s = fwStroke; if (!s) return; fwStroke = null;
+  const g = s.st.g;
+  s.P.lines.forEach(l => { if (fwLineDone(s.P, g, l)) l.forEach(i => { if (!g[i]) { s.moves.push([i, 0]); g[i] = 2; } }); });
+  if (s.moves.length) s.st.hist = (s.st.hist || []).concat([s.moves]).slice(-40);
+  mySave(); fwDraw(s.table, s.P, g);
+  if (s.P.flat.every((v, i) => (g[i] === 1) === (v === 1))) fwFinish(s.c, s.id, s.id === 'fw1' ? 'STAR' : 'CLEAR');
+}
+document.addEventListener('pointerup', fwEnd);
+document.addEventListener('pointercancel', fwEnd);
+
+/* ----- the robin ----- */
+MYB.robin = (c, a, p, st) => {
+  const i = st.step || 0, rc = q => [Math.floor(q / 5), q % 5];
+  let say = 'The robin has finished.';
+  if (i < fwOrder.length) {
+    const [r, x] = rc(fwOrder[i]);
+    if (!i) say = `The robin starts in row ${r + 1}, pane ${x + 1}. Tap it.`;
+    else {
+      const [pr, px] = rc(fwOrder[i - 1]), m = [];
+      if (x !== px) m.push(Math.abs(x - px) + (x > px ? ' right' : ' left'));
+      if (r !== pr) m.push(Math.abs(r - pr) + (r > pr ? ' down' : ' up'));
+      say = `Fly ${m.join(', then ')}. Tap where the robin lands.`;
+    }
+  }
+  return `<p><b>${say}</b></p>${st.msg ? `<p class="err">${st.msg}</p>` : ''}<div class="fwpanes">${[...fwPanes].map((ch, q) => myG(a, p.id, 'fwfly', q, 'mkey' + (i && fwOrder[i - 1] === q ? ' here' : ''), ch + (i && fwOrder[i - 1] === q ? ' 🐦' : ''))).join('')}</div><p class="mblock">${fwOrder.map((q, n) => n < i ? fwPanes[q] : '_').join(' ')}</p>`;
+};
+const fwTap = myTapGame;
+myTapGame = function(t){
+  const d = t.dataset;
+  if (!String(d.k).startsWith('fw')) return fwTap(t);
+  const c = myCtx(); if (myStatus(c.w, 1) !== 'live') return;
+  const st = myState(c, 1, d.c); st.msg = '';
+  if (d.k === 'fwmode') st.mode = d.v;
+  if (d.k === 'fwundo' && (st.hist || []).length) st.hist.pop().reverse().forEach(([i, v]) => st.g[i] = v);
+  if (d.k === 'fwcheck') { const P = fwPuzzle(d.c); st.msg = fwGrid(P, st).filter((v, i) => v && v !== P.flat[i]).length + ' squares are wrong.'; }
+  if (d.k === 'fwfly') {
+    st.step = st.step || 0;
+    if (+d.v === fwOrder[st.step]) st.step++; else st.msg = 'The robin did not land there.';
+    if (st.step === fwOrder.length) { mySave(); return fwFinish(c, d.c, 'ROBIN'); }
+  }
+  mySave(); render();
+};
+Object.assign(MY_ICON, {frost:'❄️', robin:'🐦'});
+
+/* ----- finishing order: last place gets +2 ----- */
+function fwRace(w){
+  if (!isHost()) return (w.control || {}).race || {};
+  const list = w === M.test ? MY_TEST_PIDS : pids(), out = {};
+  if (list.length < 2) return out;
+  for (let a = 0; a < 9; a++) {
+    const all = list.map(p => ({p, at: (myDoneRec(w, p, a) || {}).at}));
+    const done = all.filter(r => r.at).sort((x, y) => x.at - y.at), left = all.filter(r => !r.at);
+    if (!done.length) continue;
+    const last = left.length ? (myStatus(w, a) === 'ended' ? left : []) : [done[done.length - 1]];
+    out['a' + a] = {first: myName(done[0].p), last: last.map(r => myName(r.p)).join(' & '), lastIds: last.map(r => r.p).join(',')};
+  }
+  return out;
+}
+const fwIsLast = (race, a, pid) => String((race['a' + a] || {}).lastIds || '').split(',').includes(pid);
+const fwScore = myScore;
+myScore = function(w, pid){
+  const race = fwRace(w);
+  return fwScore(w, pid) + [0,1,2,3,4,5,6,7,8].filter(a => fwIsLast(race, a, pid)).length * 2;
+};
+const fwResults = myResults;
+myResults = function(mode){
+  const rows = fwResults(mode), race = fwRace(M[mode]);
+  rows.forEach(r => r.byAct = r.byAct.map((n, a) => n + (fwIsLast(race, a, r.pid) ? 2 : 0)));
+  return rows;
+};
+const fwRefresh = myRefreshResults;
+myRefreshResults = function(mode){
+  const w = M[mode];
+  if (isHost() && w.pack) {
+    const race = fwRace(w);
+    if (JSON.stringify(race) !== JSON.stringify((w.control || {}).race || {})) myPut(mode, 'control/race', Object.keys(race).length ? race : null);
+  }
+  fwRefresh(mode);
+};
+const fwView = mysteryView;
+mysteryView = function(){
+  const html = fwView();
+  if (isHost() && !HV) return html;
+  const w = myCtx().w; if (!w || !w.pack) return html;
+  const race = fwRace(w);
+  return html + `<div class="card"><h2>Finishing order</h2><p class="hint">Last place on each activity gets 2 penalty points.</p>${w.pack.acts.map((x, a) => { const r = race['a' + a] || {};
+    return `<div class="srow"><span>${a + 1}. ${myEl(x.title)}</span><span class="when">First: ${myEl(r.first || '–')}<br>Last: ${myEl(r.last || '–')}</span></div>`; }).join('')}</div>`;
+};
+
+const fwCss = document.createElement('style');
+fwCss.textContent = `.wrap:has(.fw){max-width:960px}.msecb:has(.fw){padding:0 2px 10px}
+.fwt{width:100%;table-layout:fixed;border-collapse:collapse}.fwt.mini{max-width:260px;margin:auto}
+.fwt th,.fwt td{border:1px solid #9fb6c2;padding:0;text-align:center;font:700 clamp(6px,1.5vw,12px)/1.1 var(--body)}
+.fwt th{background:#eee4c8}.fwt .fwside{width:17%;text-align:right}.fwt th.done{background:#1d5a3a;color:#fff}
+.fwt td{height:clamp(10px,2.7vw,26px);background:#e4f1f8}.fwt.mini td{height:40px}
+.fwt td.on{background:#1f4e3a}.fwt td.x{background:#f3eee0}.fwt td.x::after{content:"×";color:#9a8a66}
+.fwt td.given{box-shadow:inset 0 0 0 2px #d29b22}.fwt .r{border-right:2px solid #5c1020}.fwt .b{border-bottom:2px solid #5c1020}
+.fwt.paint td{touch-action:none}.fwpanes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fwpanes .here{background:#ffe29a}`;
+document.head.appendChild(fwCss);
+
 async function myBoot(){
   if (!(window.crypto && crypto.subtle)) return;
   if (isHost()) await myOpenHost(); else myTick();
